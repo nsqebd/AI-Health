@@ -1,0 +1,1 @@
+lsof -i :8080 | awk 'NR>1 {print $2}' | xargs kill -9 && go run cmd/server/main.go
