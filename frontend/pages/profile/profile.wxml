@@ -1,0 +1,185 @@
+<view class="container bg-gradual-health">
+  <!-- 顶部导航 -->
+  <view class="cu-bar bg-white shadow">
+    <view class="action" bindtap="backToMain">
+      <text class="cuIcon-back text-gray"></text>
+      <text class="text-df text-gray margin-left-xs">首页</text>
+    </view>
+    <view class="content text-center">
+      <text class="text-xl text-bold text-black">我的健康档案</text>
+    </view>
+    <view class="action" bindtap="editProfile">
+      <text class="cuIcon-edit text-blue"></text>
+    </view>
+  </view>
+
+  <!-- 用户基本信息卡片 -->
+  <view class="padding">
+    <view class="cu-card case bg-white shadow-lg radius margin-bottom animation-scale">
+      <view class="cu-item">
+        <view class="content flex align-center">
+          <view class="cu-avatar xl bg-gradual-orange margin-right">
+            <text class="cuIcon-people"></text>
+          </view>
+          <view class="flex-sub">
+            <view class="text-xl text-bold text-black">健康档案用户</view>
+            <view class="flex margin-top-sm">
+              <view class="cu-tag bg-blue sm round margin-right-xs">
+                <text class="cuIcon-tag"></text>
+                <text class="margin-left-xs">{{tags.length}}个标签</text>
+              </view>
+              <view class="cu-tag bg-green sm round">
+                <text class="cuIcon-time"></text>
+                <text class="margin-left-xs">{{lastUpdateTime}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 标签墙卡片 -->
+    <view class="cu-card case bg-white shadow margin-bottom">
+      <view class="cu-item">
+        <view class="content">
+          <view class="flex align-center margin-bottom">
+            <text class="cuIcon-tag text-blue text-xl margin-right-sm"></text>
+            <view class="flex-sub">
+              <view class="text-lg text-bold text-black">我的健康标签</view>
+              <view class="text-sm text-gray margin-top-xs">🤖 AI根据你的聊天自动生成</view>
+            </view>
+          </view>
+          
+          <!-- 标签分类展示 -->
+          <view class="tag-categories">
+            <!-- 体质类标签 -->
+            <view class="tag-category" wx:if="{{physicalTags.length > 0}}">
+              <view class="flex align-center margin-bottom-sm">
+                <view class="cu-avatar sm bg-red margin-right-xs">
+                  <text class="cuIcon-activity"></text>
+                </view>
+                <text class="text-df text-bold">体质状况</text>
+              </view>
+              <view class="flex flex-wrap">
+                <view 
+                  wx:for="{{physicalTags}}" 
+                  wx:key="index" 
+                  class="cu-tag bg-red light round margin-xs"
+                  bindtap="editTag"
+                  data-tag="{{item}}">
+                  {{item}}
+                  <text class="cuIcon-edit margin-left-xs"></text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 习惯类标签 -->
+            <view class="tag-category margin-top" wx:if="{{habitTags.length > 0}}">
+              <view class="flex align-center margin-bottom-sm">
+                <view class="cu-avatar sm bg-cyan margin-right-xs">
+                  <text class="cuIcon-calendar"></text>
+                </view>
+                <text class="text-df text-bold">生活习惯</text>
+              </view>
+              <view class="flex flex-wrap">
+                <view 
+                  wx:for="{{habitTags}}" 
+                  wx:key="index" 
+                  class="cu-tag bg-cyan light round margin-xs"
+                  bindtap="editTag"
+                  data-tag="{{item}}">
+                  {{item}}
+                  <text class="cuIcon-edit margin-left-xs"></text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 目标类标签 -->
+            <view class="tag-category margin-top" wx:if="{{goalTags.length > 0}}">
+              <view class="flex align-center margin-bottom-sm">
+                <view class="cu-avatar sm bg-blue margin-right-xs">
+                  <text class="cuIcon-target"></text>
+                </view>
+                <text class="text-df text-bold">健康目标</text>
+              </view>
+              <view class="flex flex-wrap">
+                <view 
+                  wx:for="{{goalTags}}" 
+                  wx:key="index" 
+                  class="cu-tag bg-blue light round margin-xs"
+                  bindtap="editTag"
+                  data-tag="{{item}}">
+                  {{item}}
+                  <text class="cuIcon-edit margin-left-xs"></text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 状况类标签 -->
+            <view class="tag-category margin-top" wx:if="{{conditionTags.length > 0}}">
+              <view class="flex align-center margin-bottom-sm">
+                <view class="cu-avatar sm bg-green margin-right-xs">
+                  <text class="cuIcon-favorfill"></text>
+                </view>
+                <text class="text-df text-bold">健康状况</text>
+              </view>
+              <view class="flex flex-wrap">
+                <view 
+                  wx:for="{{conditionTags}}" 
+                  wx:key="index" 
+                  class="cu-tag bg-green light round margin-xs"
+                  bindtap="editTag"
+                  data-tag="{{item}}">
+                  {{item}}
+                  <text class="cuIcon-edit margin-left-xs"></text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 空状态 -->
+            <view class="text-center padding-xl" wx:if="{{tags.length === 0}}">
+              <view class="cu-avatar xl bg-gray margin-bottom">
+                <text class="cuIcon-tagfill text-white"></text>
+              </view>
+              <view class="text-lg text-gray margin-bottom">还没有健康标签</view>
+              <view class="text-sm text-gray margin-bottom-xl">去和AI聊天，建立你的专属健康档案吧～</view>
+              <view class="cu-btn bg-gradual-green round" bindtap="startChat">
+                <text class="cuIcon-messagefill margin-right-xs"></text>
+                开始聊天
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="cu-bar foot bg-white shadow">
+    <view class="action flex-sub" bindtap="addCustomTag">
+      <view class="cu-btn bg-gray round">
+        <text class="cuIcon-add margin-right-xs"></text>
+        添加标签
+      </view>
+    </view>
+    <view class="action flex-sub" bindtap="backToMain">
+      <view class="cu-btn bg-gradual-blue round">
+        <text class="cuIcon-homefill margin-right-xs"></text>
+        返回首页
+      </view>
+    </view>
+  </view>
+
+  <!-- 全局悬浮AI助手 -->
+  <floating-ai 
+    visible="{{floatingAIVisible}}" 
+    bind:click="showChatFromFloating">
+  </floating-ai>
+
+  <!-- 聊天弹窗 -->
+  <chat-popup 
+    visible="{{chatVisible}}" 
+    bind:close="closeChatPopup"
+    bind:toggleSticky="toggleStickyMode">
+  </chat-popup>
+</view> 

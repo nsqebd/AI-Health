@@ -1,0 +1,151 @@
+<view class="user-center-container">
+  <!-- 顶部个人信息区域 -->
+  <view class="user-info-section">
+    <view class="user-basic-info">
+      <view class="avatar-section">
+        <button class="avatar-button" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+          <image class="user-avatar" src="{{userInfo.avatarUrl || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}" mode="aspectFill"></image>
+          <view class="avatar-edit-tip">  点击更换</view>
+        </button>
+      </view>
+      
+      <view class="user-details">
+        <view class="user-name-section" bindtap="editUserName">
+          <text class="user-name">{{userInfo.nickName || '健康用户'}}</text>
+          <text class="edit-icon">✏️</text>
+        </view>
+        <view class="user-id">ID: {{userInfo.openId || 'user_' + usageStats.loginDays}}</view>
+        <view class="join-days">已加入 {{usageStats.loginDays}} 天</view>
+      </view>
+    </view>
+    
+    <!-- 使用统计 -->
+    <view class="stats-section">
+      <view class="stats-title">使用统计</view>
+      <view class="stats-grid">
+        <view class="stats-item">
+          <view class="stats-number">{{usageStats.chatCount}}</view>
+          <view class="stats-label">AI对话</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-number">{{usageStats.dietAnalysisCount}}</view>
+          <view class="stats-label">饮食分析</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-number">{{usageStats.tcmAnalysisCount}}</view>
+          <view class="stats-label">中医分析</view>
+        </view>
+        <view class="stats-item">
+          <view class="stats-number">{{usageStats.exerciseRecords}}</view>
+          <view class="stats-label">运动记录</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 健康档案基础信息 -->
+  <view class="health-profile-section">
+    <view class="section-header">
+      <text class="section-title">📋 健康档案</text>
+      <view class="view-detail-btn" bindtap="viewHealthProfileDetail">
+        <text class="detail-btn-text">查看详情</text>
+        <text class="detail-btn-arrow">></text>
+      </view>
+    </view>
+    
+    <view class="health-basic-info">
+      <view class="health-info-grid">
+        <view class="health-info-item">
+          <text class="health-info-label">身高</text>
+          <text class="health-info-value">{{healthProfile.height || '--'}} {{healthProfile.height ? 'cm' : ''}}</text>
+        </view>
+        <view class="health-info-item">
+          <text class="health-info-label">体重</text>
+          <text class="health-info-value">{{healthProfile.weight || '--'}} {{healthProfile.weight ? 'kg' : ''}}</text>
+        </view>
+        <view class="health-info-item">
+          <text class="health-info-label">年龄</text>
+          <text class="health-info-value">{{healthProfile.age || '--'}} {{healthProfile.age ? '岁' : ''}}</text>
+        </view>
+        <view class="health-info-item">
+          <text class="health-info-label">健康目标</text>
+          <text class="health-info-value">{{healthProfile.healthGoal || '未设置'}}</text>
+        </view>
+      </view>
+      
+      <!-- 健康标签预览 -->
+      <view class="health-tags-preview" wx:if="{{healthTags.length > 0}}">
+        <view class="tags-preview-title">健康标签</view>
+        <view class="tags-preview-list">
+          <view wx:for="{{healthTags.slice(0, 3)}}" wx:key="id" class="health-tag-preview {{item.type}}">
+            <text class="tag-preview-icon">{{item.icon}}</text>
+            <text class="tag-preview-text">{{item.text.length > 6 ? item.text.substring(0, 6) + '...' : item.text}}</text>
+          </view>
+          <view wx:if="{{healthTags.length > 3}}" class="more-tags">
+            <text class="more-tags-text">+{{healthTags.length - 3}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="function-section">
+    <view class="section-title">功能中心</view>
+    <view class="function-list">
+      <view class="function-item" wx:for="{{functionList}}" wx:key="id" 
+            bindtap="handleFunctionTap" data-id="{{item.id}}">
+        <view class="function-icon" style="color: {{item.color}}">{{item.icon}}</view>
+        <view class="function-content">
+          <view class="function-title">{{item.title}}</view>
+          <view class="function-desc">{{item.desc}}</view>
+        </view>
+        <view class="function-arrow">></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="logout">
+      <text class="logout-icon">🚪</text>
+      <text class="logout-text">退出登录</text>
+    </button>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <view class="bottom-nav">
+    <view class="nav-item" bindtap="navigateToIndex">
+      <text class="nav-icon">🏠</text>
+      <text class="nav-text">主页</text>
+    </view>
+    <view class="nav-item active" bindtap="navigateToUserCenter">
+      <text class="nav-icon">👤</text>
+      <text class="nav-text">个人中心</text>
+    </view>
+  </view>
+
+  <!-- 编辑用户名弹窗 -->
+  <view class="edit-name-modal" wx:if="{{showEditNameModal}}">
+    <view class="modal-mask" bindtap="cancelEditName"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">修改昵称</text>
+      </view>
+      <view class="modal-body">
+        <input class="name-input" 
+               placeholder="请输入新的昵称" 
+               value="{{editingName}}"
+               bindinput="onNameInput"
+               maxlength="20"
+               focus="{{showEditNameModal}}" />
+        <text class="input-tip">昵称长度不超过20个字符</text>
+      </view>
+      <view class="modal-footer">
+        <button class="modal-btn cancel-btn" bindtap="cancelEditName">取消</button>
+        <button class="modal-btn confirm-btn" bindtap="confirmEditName">确定</button>
+      </view>
+    </view>
+  </view>
+
+</view> 

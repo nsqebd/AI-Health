@@ -1,0 +1,259 @@
+<view class="health-profile-container">
+
+  <!-- 顶部标题区域 -->
+  <view class="header-section">
+    <view class="page-title">
+      <text class="title-icon">📋</text>
+      <text class="title-text">健康档案</text>
+      <view class="refresh-btn" bindtap="refreshData">
+        <text class="refresh-icon">🔄</text>
+        <text class="refresh-text">刷新</text>
+      </view>
+    </view>
+    <view class="subtitle">完善您的健康信息，获得更精准的建议</view>
+  </view>
+
+  <!-- 基础信息卡片 -->
+  <view class="info-card">
+    <view class="card-header">
+      <view class="card-title">
+        <text class="card-icon">📝</text>
+        <text class="card-title-text">基础信息</text>
+      </view>
+    </view>
+    
+    <view class="info-grid">
+      <view class="info-item" bindtap="editField" data-field="height">
+        <view class="info-label">身高<text class="unit-text">（cm）</text></view>
+        <view class="info-value">{{healthProfile.height || '点击设置'}} {{healthProfile.height ? 'cm' : ''}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="editField" data-field="weight">
+        <view class="info-label">体重<text class="unit-text">（kg）</text></view>
+        <view class="info-value">{{healthProfile.weight || '点击设置'}} {{healthProfile.weight ? 'kg' : ''}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="editField" data-field="age">
+        <view class="info-label">年龄<text class="unit-text">（岁）</text></view>
+        <view class="info-value">{{healthProfile.age || '点击设置'}} {{healthProfile.age ? '岁' : ''}}</view>
+        <view class="info-arrow">></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 健康目标卡片 -->
+  <view class="info-card">
+    <view class="card-header">
+      <view class="card-title">
+        <text class="card-icon">🎯</text>
+        <text class="card-title-text">健康目标</text>
+      </view>
+    </view>
+    
+    <view class="info-item" bindtap="showGoalOptions">
+      <view class="info-label">我的目标</view>
+      <view class="info-value">{{healthProfile.healthGoal || '点击选择'}}</view>
+      <view class="info-arrow">></view>
+    </view>
+  </view>
+
+  <!-- 生活习惯卡片 -->
+  <view class="info-card">
+    <view class="card-header">
+      <view class="card-title">
+        <text class="card-icon">🏃‍♂️</text>
+        <text class="card-title-text">生活习惯</text>
+      </view>
+    </view>
+    
+    <view class="info-grid">
+      <view class="info-item" bindtap="showExerciseOptions">
+        <view class="info-label">运动频率</view>
+        <view class="info-value">{{healthProfile.exerciseFrequency || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showDietOptions">
+        <view class="info-label">饮食偏好</view>
+        <view class="info-value">{{healthProfile.dietPreference || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showSleepOptions">
+        <view class="info-label">睡眠质量</view>
+        <view class="info-value">{{healthProfile.sleepQuality || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showStressOptions">
+        <view class="info-label">压力水平</view>
+        <view class="info-value">{{healthProfile.stressLevel || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showSmokingOptions">
+        <view class="info-label">吸烟情况</view>
+        <view class="info-value">{{healthProfile.smoking || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showDrinkingOptions">
+        <view class="info-label">饮酒情况</view>
+        <view class="info-value">{{healthProfile.drinking || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+      
+      <view class="info-item" bindtap="showWorkOptions">
+        <view class="info-label">工作类型</view>
+        <view class="info-value">{{healthProfile.workType || '点击选择'}}</view>
+        <view class="info-arrow">></view>
+      </view>
+    </view>
+    
+    <!-- 保存按钮 -->
+    <view class="save-section">
+      <button class="save-btn" bindtap="saveAllHealthProfile">
+        <text class="save-icon">💾</text>
+        <text class="save-text">保存健康档案</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 健康标签展示 -->
+  <view class="health-tags-section" wx:if="{{healthTags.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">🏷️ AI健康标签</text>
+    </view>
+    <view class="tags-container">
+      <view wx:for="{{healthTags}}" wx:key="id" class="health-tag {{item.type}}">
+        <view class="tag-icon">{{item.icon}}</view>
+        <view class="tag-text">{{item.text}}</view>
+        <view class="tag-delete" bindtap="deleteHealthTag" data-id="{{item.id}}">×</view>
+      </view>
+    </view>
+  </view>
+  
+
+
+  <!-- 健康数据报告 -->
+  <view class="health-report-section">
+    <view class="section-header">
+      <text class="section-title">📊 健康数据报告</text>
+      <text class="section-subtitle">全面了解您的健康状况</text>
+    </view>
+    
+    <!-- 健康得分 -->
+    <view class="health-score-card">
+      <view class="score-header">
+        <text class="score-title">综合健康得分</text>
+        <text class="score-desc">基于多维度健康指标评估</text>
+      </view>
+      <view class="score-display">
+        <view class="score-circle">
+          <text class="score-value">{{healthScore}}</text>
+          <text class="score-unit">分</text>
+        </view>
+        <view class="score-level {{scoreLevelClass}}">{{scoreLevel}}</view>
+      </view>
+    </view>
+
+    <!-- 健康指标网格 -->
+    <view class="health-metrics-grid">
+      <view class="metric-item bmi-metric" wx:if="{{healthProfile.height && healthProfile.weight}}">
+        <view class="metric-icon">⚖️</view>
+        <view class="metric-content">
+          <text class="metric-label">BMI指数</text>
+          <text class="metric-value">{{bmi}}</text>
+          <text class="metric-status {{bmiStatusClass}}">{{bmiStatus}}</text>
+        </view>
+      </view>
+      
+      <view class="metric-item calories-metric">
+        <view class="metric-icon">🔥</view>
+        <view class="metric-content">
+          <text class="metric-label">日推荐热量</text>
+          <text class="metric-value">{{dailyCalories}}</text>
+          <text class="metric-status">大卡</text>
+        </view>
+      </view>
+      
+      <view class="metric-item water-metric">
+        <view class="metric-icon">💧</view>
+        <view class="metric-content">
+          <text class="metric-label">日推荐饮水</text>
+          <text class="metric-value">{{dailyWater}}</text>
+          <text class="metric-status">毫升</text>
+        </view>
+      </view>
+      
+      <view class="metric-item exercise-metric">
+        <view class="metric-icon">🏃‍♂️</view>
+        <view class="metric-content">
+          <text class="metric-label">周推荐运动</text>
+          <text class="metric-value">{{weeklyExercise}}</text>
+          <text class="metric-status">次</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+
+
+
+
+  <!-- 编辑弹窗 -->
+  <view class="edit-modal {{showEditModal ? 'show' : ''}}" wx:if="{{showEditModal}}">
+    <view class="modal-mask" bindtap="cancelEdit"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <view class="modal-title">编辑{{getFieldName(editingField)}}</view>
+      </view>
+      
+      <view class="modal-body">
+        <input class="edit-input" 
+               placeholder="请输入{{getFieldName(editingField)}}"
+               value="{{editingValue}}"
+               bindinput="onInputChange"
+               type="{{getInputType(editingField)}}"
+               maxlength="50" />
+        
+
+      </view>
+      
+      <view class="modal-footer">
+        <button class="modal-btn cancel-btn" bindtap="cancelEdit">取消</button>
+        <button class="modal-btn confirm-btn" bindtap="saveEdit">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选项选择弹窗 -->
+  <view class="options-modal {{showOptionsModal ? 'show' : ''}}" wx:if="{{showOptionsModal}}">
+    <view class="modal-mask" bindtap="cancelOptions"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <view class="modal-title">选择{{getFieldName(currentOptions.field)}}</view>
+      </view>
+      
+      <view class="modal-body">
+        <view class="options-list">
+          <view class="option-item" 
+                wx:for="{{currentOptions.options}}" 
+                wx:key="*this"
+                bindtap="selectOption" 
+                data-option="{{item}}">
+            <text class="option-text">{{item}}</text>
+            <view class="option-check" wx:if="{{healthProfile[currentOptions.field] === item}}">✓</view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button class="modal-btn cancel-btn" bindtap="cancelOptions">取消</button>
+      </view>
+    </view>
+  </view>
+
+</view> 

@@ -1,0 +1,246 @@
+<view class="container">
+  <!-- 头部区域 - 恢复原来布局 -->
+  <view class="header-section">
+    <view class="header-content">
+      <view class="header-left">
+        <view class="app-logo">
+          <text class="logo-icon">🏥</text>
+          <view class="logo-text">
+            <text class="app-name">健康小助手</text>
+            <text class="app-subtitle">AI智能健康管理</text>
+          </view>
+        </view>
+      </view>
+      <view class="header-right">
+        <view class="user-profile" bindtap="showAvatarActionSheet">
+          <image class="user-avatar" src="{{userAvatar}}" mode="aspectFill"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区域 -->
+  <view class="main-content">
+    <!-- 健康小tips区域 -->
+    <view class="health-tips-section">
+      <view class="tips-card">
+        <view class="tips-content">
+          <view class="tips-item">
+            <text class="tips-icon">📢</text>
+            <text class="tips-label">小tips：</text>
+            <text class="tips-text">{{currentTip}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- AI对话模块 - 完全模仿图片 -->
+    <view class="ai-dialogue-section">
+      <view class="ai-dialogue-card">
+        <view class="nurse-character">
+          <view class="nurse-avatar">
+            <image class="character-image" src="{{characterAvatar}}" mode="aspectFill"></image>
+          </view>
+        </view>
+        <view class="dialogue-content">
+          <view class="speech-bubble">
+            <text class="bubble-text">{{aiGreeting}}</text>
+          </view>
+          <button class="start-dialogue-btn" bindtap="startAIChat">
+            <text class="btn-icon">💬</text>
+            <text class="btn-text">开始对话</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 三个功能模块 -->
+    <view class="function-section">
+      <view class="function-cards">
+        <!-- 饮食推荐卡片 -->
+        <view class="function-card diet-card" bindtap="handleDietRecommend">
+          <view class="card-icon-container">
+            <text class="card-icon">🍽️</text>
+          </view>
+          <view class="card-content">
+            <text class="card-title">饮食推荐</text>
+            <text class="card-desc">每日菜品</text>
+            <text class="card-desc">健康方案</text>
+          </view>
+        </view>
+
+        <!-- 运动指导卡片 -->
+        <view class="function-card video-card" bindtap="handleExerciseGuide">
+          <view class="card-icon-container">
+            <text class="card-icon">🏃</text>
+          </view>
+          <view class="card-content">
+            <text class="card-title">运动指导</text>
+            <text class="card-desc">录制视频</text>
+            <text class="card-desc">姿势纠错</text>
+          </view>
+        </view>
+
+        <!-- 中医养生卡片 -->
+        <view class="function-card constitution-card" bindtap="handleTCMFeature">
+          <view class="card-icon-container">
+            <text class="card-icon">🌿</text>
+          </view>
+          <view class="card-content">
+            <text class="card-title">中医养生</text>
+            <text class="card-desc">体质辨识</text>
+            <text class="card-desc">调理推荐</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 健康数据概览区域 -->
+    <view class="health-overview-section">
+      <view class="overview-card">
+        <view class="overview-content">
+          <!-- 第一行 -->
+          <view class="overview-row">
+            <!-- 步数和热量消耗 -->
+            <view class="overview-item step-item">
+              <view class="item-icon-container">
+                <text class="item-icon">👟</text>
+              </view>
+              <view class="item-content">
+                <text class="item-title">今日步数</text>
+                <text class="item-value">{{todaySteps}} 步</text>
+                <text class="item-desc">消耗 {{caloriesBurned}} 卡路里</text>
+              </view>
+            </view>
+
+            <!-- 热量摄入 -->
+            <view class="overview-item calorie-item">
+              <view class="item-icon-container">
+                <text class="item-icon">🔥</text>
+              </view>
+              <view class="item-content">
+                <text class="item-title">今日摄入</text>
+                <text class="item-value">{{todayCalories}} 卡路里</text>
+                <text class="item-desc">目标 {{targetCalories}} 卡路里</text>
+        </view>
+            </view>
+          </view>
+
+          <!-- 第二行 -->
+          <view class="overview-row">
+            <!-- 身体感受 -->
+            <view class="overview-item feeling-item" bindtap="handleFeelingSelect">
+              <view class="item-icon-container">
+                <text class="item-icon">{{feelingIcon}}</text>
+              </view>
+              <view class="item-content">
+                <text class="item-title">身体感受</text>
+                <text class="item-value">{{currentFeeling}}</text>
+                <text class="item-desc">{{feelingSuggestion}}</text>
+              </view>
+            </view>
+
+            <!-- 健康打卡 -->
+            <view class="overview-item checkin-item" bindtap="handleCheckin">
+              <view class="item-icon-container">
+                <text class="item-icon">{{checkinIcon}}</text>
+              </view>
+              <view class="item-content">
+                <text class="item-title">健康打卡</text>
+                <text class="item-value">{{checkinStatus}}</text>
+                <text class="item-desc">{{checkinDesc}}</text>
+          </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 聊天弹窗组件 -->
+  <chat-popup 
+    visible="{{chatVisible}}" 
+    bind:close="closeChatPopup"
+    bind:toggleSticky="toggleStickyMode">
+  </chat-popup>
+
+  <!-- 全局悬浮AI助手 -->
+  <floating-ai 
+    visible="{{floatingAIVisible}}" 
+    bind:click="showChatPopup">
+  </floating-ai>
+
+  <!-- 底部导航栏 -->
+  <view class="bottom-nav" wx:if="{{showBottomNav}}">
+    <view class="nav-item active" bindtap="navigateToIndex">
+      <text class="nav-icon">🏠</text>
+      <text class="nav-text">主页</text>
+    </view>
+    <view class="nav-item" bindtap="navigateToUserCenter">
+      <text class="nav-icon">👤</text>
+      <text class="nav-text">个人中心</text>
+    </view>
+  </view>
+
+  <!-- 身体感受选择弹窗 -->
+  <view class="feeling-popup" wx:if="{{showFeelingPopup}}" bindtap="closeFeelingPopup">
+    <view class="feeling-content" catchtap="stopPropagation">
+      <view class="feeling-header">
+        <text class="feeling-title">选择身体感受</text>
+        <text class="feeling-close" bindtap="closeFeelingPopup">×</text>
+      </view>
+      <view class="feeling-options">
+        <view class="feeling-option" bindtap="selectFeeling" data-feeling="良好">
+          <text class="feeling-emoji">😊</text>
+          <text class="feeling-text">良好</text>
+        </view>
+        <view class="feeling-option" bindtap="selectFeeling" data-feeling="一般">
+          <text class="feeling-emoji">😐</text>
+          <text class="feeling-text">一般</text>
+        </view>
+        <view class="feeling-option" bindtap="selectFeeling" data-feeling="不佳">
+          <text class="feeling-emoji">😕</text>
+          <text class="feeling-text">不佳</text>
+        </view>
+        <view class="feeling-option" bindtap="selectFeeling" data-feeling="较差">
+          <text class="feeling-emoji">😞</text>
+          <text class="feeling-text">较差</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义日历弹窗 -->
+  <view class="calendar-popup" wx:if="{{showCalendar}}" bindtap="closeCalendar">
+    <view class="calendar-content" catchtap="stopPropagation">
+      <view class="calendar-header">
+        <view class="calendar-nav">
+          <text class="nav-btn" bindtap="prevMonth">‹</text>
+          <text class="calendar-title">{{currentYear}}年{{currentMonth + 1}}月打卡记录</text>
+          <text class="nav-btn" bindtap="nextMonth">›</text>
+        </view>
+        <text class="calendar-close" bindtap="closeCalendar">×</text>
+      </view>
+      <view class="calendar-body">
+        <view class="calendar-weekdays">
+          <text class="weekday">日</text>
+          <text class="weekday">一</text>
+          <text class="weekday">二</text>
+          <text class="weekday">三</text>
+          <text class="weekday">四</text>
+          <text class="weekday">五</text>
+          <text class="weekday">六</text>
+        </view>
+        <view class="calendar-days">
+          <view class="calendar-week" wx:for="{{calendarData}}" wx:key="weekIndex" wx:for-index="weekIndex">
+            <view class="calendar-day {{item.isCurrentMonth ? '' : 'other-month'}} {{item.isCheckedIn ? 'checked-in' : ''}} {{item.isToday ? 'today' : ''}}" 
+                  wx:for="{{item}}" wx:key="dateStr">
+              <text class="day-number">{{item.date}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view> 

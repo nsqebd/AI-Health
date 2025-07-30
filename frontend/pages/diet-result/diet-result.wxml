@@ -1,0 +1,128 @@
+<view class="diet-result-container">
+
+  <!-- 主内容区域 -->
+  <view class="main-content">
+    <!-- 分析结果展示 -->
+    <view class="result-section" wx:if="{{analysisResult}}">
+      <!-- 结果头部 -->
+      <view class="result-header">
+        <text class="result-title">{{analysisMode === 'menu' ? '为您推荐' : '营养分析'}}</text>
+        <text class="result-subtitle">基于您的健康档案和用餐偏好</text>
+      </view>
+      
+      <!-- 推荐菜品列表 - 在推荐模式时显示 -->
+      <view class="recommendations-section" wx:if="{{(analysisMode === 'menu' || analysisMode === 'recommend') && analysisResult.recommendations && analysisResult.recommendations.length > 0}}">
+        <view class="section-title">推荐菜品</view>
+        <view class="recommendations-list">
+          <view class="recommendation-item" wx:for="{{analysisResult.recommendations}}" wx:key="id">
+            <view class="dish-info">
+              <text class="dish-name">{{item.name}}</text>
+              <text class="dish-type">{{item.type}}</text>
+              <text class="dish-reason">{{item.reason}}</text>
+            </view>
+            <view class="dish-nutrition">
+              <text class="nutrition-item">热量: {{item.calories}}大卡</text>
+              <text class="nutrition-item">健康指数: {{item.health_score}}分</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 菜品分析列表 -->
+      <view class="dish-analysis-section" wx:if="{{analysisResult.dishAnalysis && analysisResult.dishAnalysis.length > 0}}">
+        <view class="section-title">菜品分析</view>
+        <view class="dish-analysis-list">
+          <view class="dish-analysis-item" wx:for="{{analysisResult.dishAnalysis}}" wx:key="id">
+            <view class="dish-info">
+              <text class="dish-name">{{item.name}}</text>
+              <text class="dish-reason">{{item.recommendationReason}}</text>
+            </view>
+            <view class="dish-nutrition-row">
+              <text class="nutrition-item">热量: {{item.calories}}大卡</text>
+              <text class="nutrition-item">蛋白质: {{item.protein}}g</text>
+              <text class="nutrition-item">碳水: {{item.carbs}}g</text>
+              <text class="nutrition-item">脂肪: {{item.fat}}g</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 营养总览 -->
+      <view class="nutrition-overview" wx:if="{{analysisResult.nutrition}}">
+        <view class="section-title">营养总览</view>
+        <view class="nutrition-grid">
+          <view class="nutrition-item">
+            <text class="nutrition-label">总热量</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.total_calories}}大卡</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">蛋白质</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.protein}}g</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">碳水化合物</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.carbs}}g</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">脂肪</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fat}}g</text>
+          </view>
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.fiber}}">
+            <text class="nutrition-label">膳食纤维</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fiber}}g</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 健康评分 -->
+      <view class="health-score-section" wx:if="{{analysisResult.health_score}}">
+        <view class="section-title">健康评分</view>
+        <view class="health-score-display">
+            <text class="score-number">{{analysisResult.health_score}}</text>
+            <text class="score-unit">分</text>
+        </view>
+      </view>
+
+      <!-- 健康建议 -->
+      <view class="health-tips-section" wx:if="{{analysisResult.tips && analysisResult.tips.length > 0}}">
+        <view class="section-title">健康建议</view>
+        <view class="tips-list">
+          <view class="tip-item" wx:for="{{analysisResult.tips}}" wx:key="*this">
+            <text class="tip-text">• {{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 下一餐推荐 -->
+      <view class="next-meal-section" wx:if="{{analysisResult.nextMealRecommendation}}">
+        <view class="section-title">下一餐推荐</view>
+        <view class="next-meal-content">
+          <text class="next-meal-text">{{analysisResult.nextMealRecommendation}}</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="result-actions">
+        <button class="action-btn secondary-btn" bindtap="goBack">
+          <text class="btn-icon">🔙</text>
+          <text>返回</text>
+        </button>
+        <button class="action-btn primary-btn" bindtap="saveResult">
+          <text class="btn-icon">💾</text>
+          <text>保存结果</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 错误提示 -->
+    <view class="error-section" wx:if="{{errorMessage}}">
+      <view class="error-content">
+        <text class="error-icon">⚠️</text>
+        <text class="error-text">{{errorMessage}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬浮AI助手 -->
+  <floating-ai wx:if="{{floatingAIVisible}}" bind:showChat="showChatFromFloating"></floating-ai>
+</view> 

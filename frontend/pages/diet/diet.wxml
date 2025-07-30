@@ -1,0 +1,178 @@
+<view class="diet-container">
+  <!-- 顶部操作区域 -->
+  <view class="header-section">
+    <view class="page-title">
+      <text class="title-icon">🍽️</text>
+      <text class="title-text">智能饮食推荐</text>
+    </view>
+    <view class="subtitle">拍摄菜单菜品，提供个性化饮食建议</view>
+  </view>
+
+  <!-- 没有分析结果时显示 -->
+  <view class="upload-section" wx:if="{{!analysisResult}}">
+    <!-- 用餐类型和分析模式选择 -->
+    <view class="selection-section">
+      <view class="section-title">选择用餐类型</view>
+      <view class="meal-type-buttons">
+        <button class="meal-type-btn {{mealType === 'breakfast' ? 'active' : ''}}" 
+                bindtap="selectMealType" data-type="breakfast">
+          <text class="meal-icon">🌅</text>
+          <text class="meal-text">早餐</text>
+        </button>
+        <button class="meal-type-btn {{mealType === 'lunch' ? 'active' : ''}}" 
+                bindtap="selectMealType" data-type="lunch">
+          <text class="meal-icon">☀️</text>
+          <text class="meal-text">午餐</text>
+        </button>
+        <button class="meal-type-btn {{mealType === 'dinner' ? 'active' : ''}}" 
+                bindtap="selectMealType" data-type="dinner">
+          <text class="meal-icon">🌙</text>
+          <text class="meal-text">晚餐</text>
+        </button>
+      </view>
+      
+      <view class="section-title" style="margin-top: 30rpx;">选择分析模式</view>
+      <view class="mode-buttons">
+        <button class="mode-btn {{analysisMode === 'recommend' ? 'active' : ''}}" 
+                bindtap="selectAnalysisMode" data-mode="recommend">
+          <text class="mode-icon">🎯</text>
+          <text class="mode-text">一键推荐</text>
+          <text class="mode-desc">基于历史记录推荐</text>
+        </button>
+        <button class="mode-btn {{analysisMode === 'menu' ? 'active' : ''}}" 
+                bindtap="selectAnalysisMode" data-mode="menu">
+          <text class="mode-icon">📋</text>
+          <text class="mode-text">菜单分析</text>
+          <text class="mode-desc">推荐健康搭配</text>
+        </button>
+        <button class="mode-btn {{analysisMode === 'dishes' ? 'active' : ''}}" 
+                bindtap="selectAnalysisMode" data-mode="dishes">
+          <text class="mode-icon">🍽️</text>
+          <text class="mode-text">菜品分析</text>
+          <text class="mode-desc">营养信息+推荐指数</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 拍照/选择图片按钮 - 只在选择菜单分析或菜品分析时显示 -->
+    <view class="upload-buttons" wx:if="{{!menuImage && (analysisMode === 'menu' || analysisMode === 'dishes')}}">
+      <button class="upload-btn camera-btn" bindtap="takePhotoAnalysis">
+        <text class="btn-icon">📷</text>
+        <text class="btn-text">拍照分析</text>
+      </button>
+      <button class="upload-btn album-btn" bindtap="chooseFromAlbum">
+        <text class="btn-icon">🖼️</text>
+        <text class="btn-text">从相册选择</text>
+      </button>
+    </view>
+
+    <!-- 已选择的图片和开始分析按钮 -->
+    <view class="selected-image-section" wx:if="{{menuImage}}">
+      <view class="image-preview">
+        <image class="preview-image" src="{{menuImage}}" mode="aspectFill"></image>
+        <view class="image-overlay">
+          <text class="overlay-text">已选择</text>
+        </view>
+      </view>
+      <view class="analysis-actions">
+        <button class="action-btn secondary-btn" bindtap="reSelectImage">
+          <text class="btn-icon">🔄</text>
+          <text>重新选择</text>
+        </button>
+        <button class="action-btn primary-btn" bindtap="startAnalysis">
+          <text class="btn-icon">🚀</text>
+          <text>开始分析</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 每日推荐 -->
+    <view class="sample-section">
+      <view class="section-title">🍽️ 每日推荐</view>
+      <view class="section-subtitle">点击查看菜品详情</view>
+      <view class="sample-dishes">
+        <view class="sample-dish" wx:for="{{sampleDishes}}" wx:key="id" 
+              bindtap="useSampleDish" data-dish="{{item}}">
+          <image class="sample-image" src="{{item.image || '/images/NoUpLoad.png'}}" mode="aspectFill" 
+                 binderror="onImageError" data-index="{{index}}"></image>
+          <view class="sample-info">
+            <text class="sample-name">{{item.name}}</text>
+            <text class="sample-score">健康指数: {{item.healthScore}}分</text>
+            <text class="sample-calories">{{item.calories}}大卡</text>
+          </view>
+          <view class="sample-overlay">
+            <text class="overlay-text">点击查看详情</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分析中状态 - 中央弹窗 -->
+  <view class="analyzing-overlay" wx:if="{{isAnalyzing}}">
+    <view class="analyzing-modal">
+      <view class="analyzing-content">
+        <view class="analyzing-icon">🔍</view>
+        <text class="analyzing-text">AI正在分析您的饮食...</text>
+        <view class="analyzing-progress">
+          <view class="progress-bar">
+            <view class="progress-fill"></view>
+          </view>
+        </view>
+        <view class="analyzing-tips">
+          <text>• 计算营养成分</text>
+          <text>• 生成健康搭配建议</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜品详情弹窗 -->
+  <view class="dish-detail-modal" wx:if="{{showDishDetail}}" bindtap="closeDishDetail">
+    <view class="dish-detail-content" catchtap="stopPropagation">
+      <view class="dish-detail-header">
+        <text class="dish-detail-title">🍽️ {{currentDish.name}}</text>
+        <view class="dish-detail-close" bindtap="closeDishDetail">×</view>
+      </view>
+      
+      <view class="dish-detail-image-section">
+        <image class="dish-detail-image" src="{{currentDish.image}}" mode="aspectFill"></image>
+      </view>
+      
+      <view class="dish-detail-info">
+        <view class="nutrition-grid">
+          <view class="nutrition-item">
+            <text class="nutrition-label">热量</text>
+            <text class="nutrition-value">{{currentDish.calories}} 大卡</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">蛋白质</text>
+            <text class="nutrition-value">{{currentDish.protein}} g</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">碳水化合物</text>
+            <text class="nutrition-value">{{currentDish.carbs}} g</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-label">脂肪</text>
+            <text class="nutrition-value">{{currentDish.fat}} g</text>
+          </view>
+        </view>
+        
+        <view class="health-score-section">
+          <text class="health-score-label">健康指数</text>
+          <view class="health-score-display">
+            <text class="health-score-value">{{currentDish.healthScore || currentDish.health_score || 80}}</text>
+            <text class="health-score-unit">分</text>
+          </view>
+        </view>
+        
+        <view class="dish-description" wx:if="{{currentDish.description}}">
+          <text class="description-label">菜品描述</text>
+          <text class="description-text">{{currentDish.description}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view> 

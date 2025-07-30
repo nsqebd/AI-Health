@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/profile/profile",
+    "pages/tools/tools",
+    "pages/tools-result/tools-result",
+    "pages/diet/diet",
+    "pages/diet-result/diet-result",
+    "pages/user-center/user-center",
+    "pages/login/login",
+    "pages/health-profile/health-profile",
+    "pages/tcm/tcm",
+    "pages/tcm-result/tcm-result",
+    "pages/usage-history/usage-history"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#07C160",
+    "navigationBarTitleText": "健康小助手",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F7F7F7"
+  },
+  "usingComponents": {
+    "chat-popup": "/components/chat-popup/chat-popup",
+    "floating-ai": "/components/floating-ai/floating-ai"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+} 

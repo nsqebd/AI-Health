@@ -1,0 +1,261 @@
+/* 悬浮AI助手自定义样式 */
+
+/* 悬浮AI容器 */
+.floating-ai {
+  position: fixed;
+  bottom: 120rpx;
+  right: 40rpx;
+  z-index: 9999;
+  pointer-events: auto;
+  transition: all 0.3s ease;
+  /* 默认位置，会被JavaScript动态覆盖 */
+}
+
+/* 拖动时的样式 */
+.floating-ai.dragging {
+  transition: none;
+  transform: scale(1.1);
+}
+
+/* AI头像容器 */
+.ai-avatar-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100rpx;
+  height: 100rpx;
+}
+
+/* AI头像样式 */
+.ai-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(100, 181, 246, 0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  border: 3rpx solid rgba(255, 255, 255, 0.8);
+}
+
+
+
+/* 头像点击效果 */
+.ai-avatar-container:active .ai-avatar {
+  transform: scale(0.9);
+  box-shadow: 0 4rpx 12rpx rgba(100, 181, 246, 0.6);
+}
+
+/* 浮动动画 */
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10rpx);
+  }
+}
+
+/* 消息提示红点 */
+.message-dot {
+  position: absolute;
+  top: -5rpx;
+  right: -5rpx;
+  width: 24rpx;
+  height: 24rpx;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  animation: pulse 2s ease-in-out infinite;
+  box-shadow: 0 2rpx 8rpx rgba(255, 107, 107, 0.4);
+  border: 2rpx solid #fff;
+}
+
+.message-dot::before {
+  content: "!";
+  font-size: 16rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* 提示气泡 */
+.tip-bubble {
+  position: absolute;
+  top: -80rpx;
+  right: 0;
+  padding: 16rpx 20rpx;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.8) 100%);
+  color: #fff;
+  border-radius: 30rpx;
+  white-space: nowrap;
+  font-size: 24rpx;
+  opacity: 0;
+  animation: fadeInOut 3s ease-in-out;
+  backdrop-filter: blur(10px);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.3);
+}
+
+.tip-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8rpx;
+  right: 20rpx;
+  width: 0;
+  height: 0;
+  border-left: 8rpx solid transparent;
+  border-right: 8rpx solid transparent;
+  border-top: 8rpx solid rgba(0, 0, 0, 0.9);
+}
+
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+  20%, 80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 快捷菜单 */
+.quick-menu {
+  position: absolute;
+  bottom: 140rpx;
+  right: 0;
+  min-width: 280rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:active {
+  background: rgba(102, 126, 234, 0.1);
+}
+
+/* 菜单图标样式 */
+.menu-icon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16rpx;
+  font-size: 20rpx;
+  color: #fff;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+.menu-icon.camera {
+  background: rgba(255, 193, 7, 0.1);
+  color: #ff9800;
+}
+
+.menu-icon.profile {
+  background: rgba(76, 175, 80, 0.1);
+  color: #4caf50;
+}
+
+.menu-icon.tools {
+  background: rgba(33, 150, 243, 0.1);
+  color: #2196f3;
+}
+
+.menu-text {
+  font-size: 28rpx;
+  color: #333;
+  flex: 1;
+  font-weight: 500;
+}
+
+/* 拖动指示器 */
+.drag-indicator {
+  position: absolute;
+  top: -30rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 6rpx;
+  background: rgba(76, 175, 80, 0.6);
+  border-radius: 3rpx;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.floating-ai.dragging .drag-indicator {
+  opacity: 1;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .floating-ai {
+    bottom: 100rpx;
+    right: 30rpx;
+  }
+  
+  .ai-avatar {
+    width: 80rpx;
+    height: 80rpx;
+  }
+  
+  .quick-menu {
+    min-width: 240rpx;
+    bottom: 120rpx;
+  }
+  
+  .tip-bubble {
+    top: -70rpx;
+    padding: 12rpx 16rpx;
+    font-size: 22rpx;
+  }
+} 

@@ -1,0 +1,635 @@
+/* 容器样式 */
+.tools-result-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8f9ff 0%, #e6e6fa 100%);
+  padding-bottom: 120rpx;
+}
+
+/* 健康小助手标识 */
+.assistant-header {
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+.assistant-text {
+  color: #666;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+/* 主内容区域 */
+.main-content {
+  padding: 30rpx;
+  max-width: 750rpx;
+  margin: 0 auto;
+}
+
+/* 结果区域 */
+.result-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 结果头部 */
+.result-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.result-title {
+  display: block;
+  color: #333;
+  font-size: 42rpx;
+  font-weight: 700;
+  margin-bottom: 10rpx;
+}
+
+.result-subtitle {
+  display: block;
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* 整体评分 */
+.overall-score-section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  color: #333;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.section-title::before {
+  content: '';
+  width: 8rpx;
+  height: 32rpx;
+  background: linear-gradient(135deg, #4caf50, #66bb6a);
+  border-radius: 4rpx;
+  margin-right: 16rpx;
+}
+
+.score-display {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  color: white;
+}
+
+.score-circle {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-right: 30rpx;
+}
+
+.score-number {
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 24rpx;
+  margin-top: 4rpx;
+}
+
+.score-info {
+  flex: 1;
+}
+
+.score-level {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 10rpx;
+}
+
+.score-description {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* 动作识别 */
+.action-recognition-section {
+  margin-bottom: 40rpx;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  color: white;
+}
+
+.action-icon {
+  font-size: 60rpx;
+  margin-right: 30rpx;
+}
+
+.action-info {
+  flex: 1;
+}
+
+.action-name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.action-desc {
+  display: block;
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+/* 媒体显示 */
+.media-section {
+  margin-bottom: 40rpx;
+}
+
+.media-card {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.media-card:active {
+  transform: scale(0.98);
+}
+
+.media-type-icon {
+  font-size: 50rpx;
+  margin-right: 30rpx;
+}
+
+.media-info {
+  flex: 1;
+}
+
+.media-type-text {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  color: #333;
+}
+
+.media-desc {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+}
+
+.media-preview {
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20rpx;
+  padding: 12rpx 24rpx;
+  transition: all 0.3s ease;
+}
+
+.media-preview:active {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.preview-text {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 详细姿势分析 */
+.posture-analysis-section {
+  margin-bottom: 40rpx;
+}
+
+.posture-list {
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.posture-item {
+  background: white;
+  margin-bottom: 20rpx;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.posture-item:last-child {
+  margin-bottom: 0;
+}
+
+.posture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1px solid #eee;
+}
+
+.posture-time {
+  color: #666;
+  font-size: 26rpx;
+}
+
+.posture-type {
+  color: #333;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.posture-score {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.issues-title, .suggestions-title {
+  display: block;
+  color: #333;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-bottom: 16rpx;
+}
+
+.issues-list, .suggestions-list {
+  margin-bottom: 20rpx;
+}
+
+.issue-item, .suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+  padding: 16rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.issue-icon, .suggestion-icon {
+  font-size: 24rpx;
+  margin-right: 12rpx;
+  margin-top: 2rpx;
+}
+
+.issue-text, .suggestion-text {
+  flex: 1;
+  color: #333;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+/* 动作建议 */
+.movement-tips-section {
+  margin-bottom: 40rpx;
+}
+
+.tips-list {
+  margin-bottom: 20rpx;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+  padding: 16rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.tip-icon {
+  font-size: 24rpx;
+  margin-right: 12rpx;
+  margin-top: 2rpx;
+}
+
+.tip-text {
+  flex: 1;
+  color: #333;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+/* 安全警告 */
+.safety-warnings-section {
+  margin-bottom: 40rpx;
+}
+
+.warnings-list {
+  background: #f8d7da;
+  border-radius: 16rpx;
+  padding: 30rpx;
+}
+
+.warning-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  background: white;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.warning-item:last-child {
+  margin-bottom: 0;
+}
+
+.warning-icon {
+  font-size: 32rpx;
+  margin-right: 20rpx;
+  margin-top: 4rpx;
+}
+
+.warning-text {
+  flex: 1;
+  color: #721c24;
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* 训练计划 */
+.exercise-plan-section {
+  margin-bottom: 40rpx;
+}
+
+.plan-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  color: white;
+}
+
+.plan-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.plan-duration, .plan-frequency {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.progression-title, .alternatives-title, .equipment-title, .tips-title {
+  display: block;
+  color: white;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-bottom: 16rpx;
+  margin-top: 20rpx;
+}
+
+.progression-list, .alternatives-list, .equipment-list, .tips-section .tips-list {
+  margin-bottom: 20rpx;
+}
+
+.progression-item, .alternative-item, .equipment-item, .tips-section .tip-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+  padding: 16rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8rpx;
+}
+
+.progression-icon, .alternative-icon, .equipment-icon, .tips-section .tip-icon {
+  font-size: 24rpx;
+  margin-right: 12rpx;
+  margin-top: 2rpx;
+}
+
+.progression-text, .alternative-text, .equipment-text, .tips-section .tip-text {
+  flex: 1;
+  color: white;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+/* 分析时间 */
+.analysis-time-section {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.time-text {
+  color: #666;
+  font-size: 24rpx;
+}
+
+/* 分析时间区域 */
+.analysis-time-section {
+  margin-bottom: 30rpx;
+}
+
+.time-card {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.time-icon {
+  font-size: 32rpx;
+}
+
+.time-text {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 详细分析结果区域 */
+.detailed-analysis-section {
+  margin-bottom: 30rpx;
+}
+
+.analysis-content {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.analysis-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* 原始数据区域 */
+.request-data-section,
+.response-data-section {
+  margin-bottom: 30rpx;
+}
+
+.data-card {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.data-item {
+  display: flex;
+  margin-bottom: 12rpx;
+  padding: 8rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.data-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.data-label {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+  min-width: 200rpx;
+  flex-shrink: 0;
+}
+
+.data-value {
+  font-size: 26rpx;
+  color: #333;
+  flex: 1;
+  word-break: break-all;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 40rpx;
+}
+
+.action-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.secondary-btn {
+  background: #f8f9fa;
+  color: #666;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+}
+
+.btn-text {
+  font-size: 32rpx;
+}
+
+/* 错误提示 */
+.error-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  text-align: center;
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.error-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.error-text {
+  color: #666;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .main-content {
+    padding: 20rpx;
+  }
+  
+  .result-section {
+    padding: 30rpx;
+  }
+  
+  .score-display {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .score-circle {
+    margin-right: 0;
+    margin-bottom: 20rpx;
+  }
+  
+  .action-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .action-icon {
+    margin-right: 0;
+    margin-bottom: 20rpx;
+  }
+  
+  .plan-header {
+    flex-direction: column;
+    gap: 10rpx;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+} 

@@ -1,0 +1,271 @@
+<view class="tools-container">
+  <!-- 顶部标题区域 -->
+  <view class="header-section">
+    <view class="page-title">
+      <text class="title-icon">🏃</text>
+      <text class="title-text">运动指导</text>
+    </view>
+    <view class="subtitle">录制视频，AI分析姿势并给出专业建议</view>
+  </view>
+
+
+
+  <!-- 运动分析区域 -->
+  <view class="analysis-section">
+    <!-- 输入方式选择 -->
+    <view class="input-methods" wx:if="{{!videoPath && !imagePath}}">
+      <view class="method-title">选择输入方式：</view>
+      <view class="method-grid">
+        <view class="method-card" bindtap="showCamera">
+          <text class="method-icon">📹</text>
+          <text class="method-name">拍摄视频</text>
+          <text class="method-desc">录制运动动作</text>
+        </view>
+        <view class="method-card" bindtap="chooseVideo">
+          <text class="method-icon">🎬</text>
+          <text class="method-name">上传视频</text>
+          <text class="method-desc">从相册选择</text>
+        </view>
+        <view class="method-card" bindtap="chooseImage">
+          <text class="method-icon">📸</text>
+          <text class="method-name">上传图片</text>
+          <text class="method-desc">分析运动姿势</text>
+        </view>
+      </view>
+    </view>
+
+  <!-- 视频录制区域 -->
+    <view class="video-section" wx:if="{{showCamera && !videoPath}}">
+      <view class="video-container">
+      <camera 
+        class="camera-preview"
+        mode="video"
+        resolution="medium"
+        frame-size="medium"
+        bind:error="onCameraError">
+      </camera>
+      <view class="camera-controls">
+        <view class="record-btn {{isRecording ? 'recording' : ''}}" bindtap="toggleRecord">
+          <view class="record-dot"></view>
+        </view>
+        <text class="record-hint">{{recordHint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 媒体预览 -->
+    <view class="media-preview" wx:if="{{videoPath || imagePath}}">
+    <!-- 视频预览 -->
+      <video 
+        wx:if="{{videoPath && !useAlternativeVideoConfig}}"
+        class="preview-video"
+        src="{{videoPath}}"
+        controls="{{true}}"
+        show-center-play-btn="{{true}}"
+        show-play-btn="{{true}}"
+        object-fit="contain"
+        bindplay="onVideoPlay"
+        binderror="onVideoError"
+        bindload="onVideoLoad"
+        bindloadedmetadata="onVideoLoadedMetadata">
+      </video>
+      
+      <!-- 备用视频预览配置 -->
+      <video 
+        wx:if="{{videoPath && useAlternativeVideoConfig}}"
+        class="preview-video"
+        src="{{videoPath}}"
+        controls="{{true}}"
+        show-center-play-btn="{{true}}"
+        show-play-btn="{{true}}"
+        object-fit="cover"
+        enable-progress-gesture="{{true}}"
+        show-fullscreen-btn="{{true}}"
+        autoplay="{{false}}"
+        loop="{{false}}"
+        muted="{{false}}"
+        bindplay="onVideoPlay"
+        binderror="onVideoError"
+        bindload="onVideoLoad"
+        bindloadedmetadata="onVideoLoadedMetadata">
+      </video>
+      
+      <!-- 图片预览 -->
+      <image 
+        wx:if="{{imagePath}}"
+        class="preview-image"
+        src="{{imagePath}}"
+        mode="aspectFit">
+      </image>
+      
+      <view class="analysis-actions">
+        <view class="action-btn secondary-btn" bindtap="retakeMedia">
+          <text class="btn-icon">🔄</text>
+          <text class="btn-text">重新上传</text>
+        </view>
+        <view class="action-btn primary-btn" bindtap="analyzeMedia">
+          <text class="btn-icon">🤖</text>
+          <text class="btn-text">开始分析</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 录制建议提示 -->
+    <view class="recording-tip" wx:if="{{!videoPath}}">
+      <view class="tip-item">
+        <text class="tip-icon">💡</text>
+        <text class="tip-text">建议录制10-30秒的动作视频，AI分析效果更好</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">📹</text>
+        <text class="tip-text">支持MP4格式，建议使用H.264编码</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">⚠️</text>
+        <text class="tip-text">如遇播放问题，请尝试重新录制或转换格式</text>
+      </view>
+      <view class="tip-item">
+        <text class="tip-icon">🤖</text>
+        <text class="tip-text">视频分析：AI直接分析视频内容，提供专业运动建议</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分析中状态 - 中央弹窗 -->
+  <view class="analyzing-overlay" wx:if="{{isAnalyzing}}">
+    <view class="analyzing-modal">
+      <view class="analyzing-content">
+        <view class="analyzing-icon">🏃</view>
+        <text class="analyzing-text">AI正在分析您的运动姿势...</text>
+        <view class="analyzing-progress">
+          <view class="progress-bar">
+            <view class="progress-fill"></view>
+          </view>
+        </view>
+        <view class="analyzing-tips">
+          <text>• 识别动作</text>
+          <text>• 分析姿势标准度</text>
+          <text>• 生成改进建议</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分析结果 -->
+  <view class="analysis-section" wx:if="{{analysisResult && !isAnalyzing}}">
+    <view class="result-header">
+      <text class="result-icon">📊</text>
+      <text class="result-title">分析结果</text>
+    </view>
+    <view class="result-content">
+      <view class="result-summary">
+        <text class="action-name">{{analysisResult.action_name}}</text>
+        <text class="score-info">评分：{{analysisResult.overall_score}}分 ({{analysisResult.score_level}})</text>
+        <text class="analysis-desc">{{analysisResult.analysis_result}}</text>
+      </view>
+    </view>
+    <view class="result-actions">
+      <view class="action-btn primary-btn" bindtap="viewInChat">
+        <text class="btn-icon">💬</text>
+        <text class="btn-text">在聊天中查看详细建议</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索过的动作记录 -->
+  <view class="searched-actions-section" wx:if="{{searchedActions.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">🔍 搜索过的动作</text>
+      <text class="section-subtitle">查看您经常练习的运动</text>
+    </view>
+    
+    <view class="searched-actions-container">
+      <scroll-view class="searched-actions-list" scroll-x="{{true}}" show-scrollbar="{{false}}">
+        <view class="searched-actions-items">
+          <view 
+            wx:for="{{searchedActions}}" 
+            wx:key="id" 
+            class="searched-action-item"
+            bindtap="viewSearchedAction"
+            data-action="{{item}}">
+            <view class="searched-action-card">
+              <view class="action-icon-container">
+                <text class="action-icon">{{getActionIcon(item.name)}}</text>
+                <view class="search-count-badge" wx:if="{{item.searchCount > 1}}">
+                  <text class="count-text">{{item.searchCount}}</text>
+                </view>
+              </view>
+              <view class="searched-action-info">
+                <text class="searched-action-name">{{item.name}}</text>
+                <text class="searched-action-time">{{item.timeStr}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 统一记录单元 -->
+  <view class="records-section" wx:if="{{displayedRecords.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">📝 分析记录</text>
+      <text class="section-subtitle">查看历史运动分析</text>
+      <view class="clear-all-btn" bindtap="clearAllRecords">
+        <text class="clear-all-text">清空所有</text>
+      </view>
+    </view>
+    
+    <view class="records-list">
+      <view class="record-item" wx:for="{{displayedRecords}}" wx:key="id">
+        <view class="record-header">
+          <view class="record-info">
+            <view class="record-title">
+              <text class="media-type-icon">{{item.mediaType === 'video' ? '🎬' : '📸'}}</text>
+              <text class="action-name">{{item.actionName}}</text>
+            </view>
+            <text class="record-time">{{item.timeStr}}</text>
+          </view>
+          <view class="record-score">
+            <text class="score-text">评分 {{item.score}}分</text>
+          </view>
+        </view>
+        
+        <view class="record-actions">
+          <view class="action-btn detail-btn" bindtap="viewActionDetail" data-id="{{item.id}}">
+            <text class="btn-icon">👁️</text>
+            <text class="btn-text">查看详情</text>
+          </view>
+          <view class="action-btn share-btn" bindtap="shareActionRecord" data-id="{{item.id}}">
+            <text class="btn-icon">📤</text>
+            <text class="btn-text">分享</text>
+          </view>
+          <view class="delete-icon" bindtap="deleteActionRecord" data-id="{{item.id}}">
+            <text class="delete-icon-text">🗑️</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 显示更多按钮 -->
+    <view class="show-more-section" wx:if="{{hasMoreRecords}}">
+      <view class="show-more-btn" bindtap="showMoreRecords">
+        <text class="show-more-text">显示更多</text>
+        <text class="show-more-icon">⬇️</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全局悬浮AI助手 -->
+  <floating-ai 
+    visible="{{floatingAIVisible}}" 
+    bind:click="showChatFromFloating">
+  </floating-ai>
+
+  <!-- 聊天弹窗 -->
+  <chat-popup 
+    visible="{{chatVisible}}" 
+    bind:close="closeChatPopup"
+    bind:toggleSticky="toggleStickyMode">
+  </chat-popup>
+</view> 

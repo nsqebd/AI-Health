@@ -1,0 +1,44 @@
+/* 健康档案页面自定义样式 */
+
+/* 渐变背景 */
+.bg-gradual-health {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding-bottom: 100rpx;
+}
+
+/* 标签分类样式 */
+.tag-category {
+  margin-bottom: 30rpx;
+}
+
+/* 标签编辑交互 */
+.cu-tag:active {
+  transform: scale(0.95);
+}
+
+/* 标签编辑图标 */
+.cuIcon-edit {
+  font-size: 20rpx;
+  opacity: 0.7;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .padding {
+    padding: 20rpx;
+  }
+  
+  .cu-avatar.xl {
+    width: 80rpx;
+    height: 80rpx;
+  }
+  
+  .text-xl {
+    font-size: 32rpx;
+  }
+  
+  .text-lg {
+    font-size: 28rpx;
+  }
+} 

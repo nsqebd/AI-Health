@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "健康小助手",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#07c160",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "floating-ai": "/components/floating-ai/floating-ai"
+  }
+} 

@@ -1,0 +1,148 @@
+<view class="tcm-result-container">
+  <!-- 主内容区域 -->
+  <view class="main-content">
+    <!-- 分析结果展示 -->
+    <view class="result-section" wx:if="{{analysisResult}}">
+      <!-- 综合分析 -->
+      <view class="analysis-section">
+        <view class="section-header">
+          <text class="section-title">🏥 分析结果</text>
+        </view>
+        
+        <view class="analysis-card">
+          <!-- 体质分析部分 -->
+          <view class="constitution-part">
+            <view class="constitution-header">
+              <text class="constitution-type">{{analysisResult.constitution.type}}</text>
+              <view class="constitution-score">
+                <text class="score-text">匹配度</text>
+                <text class="score-value">{{analysisResult.constitution.score}}%</text>
+              </view>
+            </view>
+            <view class="constitution-desc">{{analysisResult.constitution.description}}</view>
+            <view class="constitution-tags">
+              <view class="constitution-tag" wx:for="{{analysisResult.constitution.characteristics}}" wx:key="*this">
+                <text class="tag-text">{{item}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 身体部位分析部分 -->
+          <view class="body-part" wx:if="{{analysisResult.bodyAnalysis}}">
+            <view class="body-part-header">
+              <text class="body-part-title">{{getPartIcon(selectedPart)}} {{getPartName(selectedPart)}}分析</text>
+            </view>
+            
+            <view class="body-analysis-content">
+              <view wx:if="{{analysisResult.bodyAnalysis.items.length > 0}}">
+                <view class="analysis-item" wx:for="{{analysisResult.bodyAnalysis.items}}" wx:key="label">
+                  <text class="analysis-label">{{item.label}}：</text>
+                  <text class="analysis-value">{{item.value}}</text>
+                </view>
+              </view>
+              <view wx:else class="no-analysis-message">
+                <text class="message-text">{{analysisResult.bodyAnalysis.message}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 图片上传引导 -->
+      <view class="upload-guide-section" wx:if="{{!hasImage}}">
+        <view class="guide-card">
+          <view class="guide-header">
+            <text class="guide-icon">📷</text>
+            <text class="guide-title">上传图片获得更准确分析</text>
+          </view>
+          <view class="guide-content">
+            <text class="guide-text">通过上传舌苔、面部等部位的照片，AI可以为您提供更精准的中医体质分析和个性化调理建议。</text>
+            <view class="guide-benefits">
+              <view class="benefit-item">
+                <text class="benefit-icon">🎯</text>
+                <text class="benefit-text">更准确的体质辨识</text>
+              </view>
+              <view class="benefit-item">
+                <text class="benefit-icon">🌿</text>
+                <text class="benefit-text">个性化中药推荐</text>
+              </view>
+              <view class="benefit-item">
+                <text class="benefit-icon">💡</text>
+                <text class="benefit-text">针对性调理方案</text>
+              </view>
+            </view>
+          </view>
+          <button class="guide-btn" bindtap="goBackToUpload">
+            <text class="btn-icon">📸</text>
+            <text class="btn-text">立即上传图片</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 中药推荐 -->
+      <view class="herb-recommendations-section" wx:if="{{analysisResult.herbs && analysisResult.herbs.length > 0}}">
+        <view class="section-header">
+          <text class="section-title">🌿 中药推荐</text>
+          <text class="section-subtitle">个性化调理方案</text>
+        </view>
+        
+        <view class="herb-list">
+          <view class="herb-item" wx:for="{{analysisResult.herbs}}" wx:key="id">
+            <image class="herb-image" src="{{item.image}}" mode="aspectFill"></image>
+            <view class="herb-content">
+              <view class="herb-header">
+                <text class="herb-name">{{item.name}}</text>
+                <view class="herb-category">{{item.category}}</view>
+              </view>
+              <text class="herb-effect">{{item.effect}}</text>
+              <view class="herb-usage">
+                <text class="usage-label">用法：</text>
+                <text class="usage-text">{{item.usage}}</text>
+              </view>
+              <view class="herb-dosage">
+                <text class="dosage-label">用量：</text>
+                <text class="dosage-text">{{item.dosage}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 调理建议 -->
+      <view class="health-tips-section" wx:if="{{analysisResult.tips && analysisResult.tips.length > 0}}">
+        <view class="section-header">
+          <text class="section-title">💡 调理建议</text>
+        </view>
+        <view class="tips-list">
+          <view class="tip-item" wx:for="{{analysisResult.tips}}" wx:key="*this">
+            <text class="tip-dot">•</text>
+            <text class="tip-text">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部操作按钮 -->
+      <view class="bottom-actions">
+        <button class="action-btn secondary-btn" bindtap="goBack">
+          <text class="btn-icon">🔙</text>
+          <text>返回</text>
+        </button>
+        <button class="action-btn primary-btn" bindtap="saveResult">
+          <text class="btn-icon">💾</text>
+          <text>保存方案</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 错误提示 -->
+    <view class="error-section" wx:if="{{errorMessage}}">
+      <view class="error-content">
+        <text class="error-icon">⚠️</text>
+        <text class="error-text">{{errorMessage}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬浮AI助手 -->
+  <floating-ai wx:if="{{floatingAIVisible}}" bind:showChat="showChatFromFloating"></floating-ai>
+</view> 

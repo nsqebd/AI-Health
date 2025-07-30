@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "健康小助手",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "floating-ai": "/components/floating-ai/floating-ai",
+    "chat-popup": "/components/chat-popup/chat-popup"
+  }
+} 

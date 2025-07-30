@@ -1,0 +1,878 @@
+/* 页面容器 */
+.health-profile-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8f9ff 0%, #e6e6fa 100%);
+  padding: 16rpx;
+}
+
+/* 顶部标题区域 */
+.header-section {
+  text-align: center;
+  margin-bottom: 24rpx;
+  padding: 24rpx 16rpx;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 255, 0.95));
+  border-radius: 20rpx;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+  position: relative;
+}
+
+.refresh-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  background: linear-gradient(135deg, #64b5f6, #42a5f5);
+  border-radius: 20rpx;
+  color: white;
+  font-size: 24rpx;
+  transition: all 0.3s ease;
+}
+
+.refresh-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.refresh-icon {
+  font-size: 24rpx;
+}
+
+.refresh-text {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.title-icon {
+  font-size: 48rpx;
+}
+
+.title-text {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.subtitle {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* 保存按钮样式 */
+.save-section {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+  text-align: center;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #64b5f6, #42a5f5);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin: 0 auto;
+  min-width: 300rpx;
+  box-shadow: 0 8rpx 20rpx rgba(100, 181, 246, 0.3);
+  transition: all 0.3s ease;
+}
+
+.save-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(100, 181, 246, 0.4);
+}
+
+.save-icon {
+  font-size: 32rpx;
+}
+
+.save-text {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.save-tip {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 12rpx;
+  line-height: 1.4;
+}
+
+/* 信息卡片 */
+.info-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.info-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #64b5f6, #42a5f5, #4caf50, #ff9800);
+}
+
+.info-card:nth-child(2)::before {
+  background: linear-gradient(90deg, #4caf50, #66bb6a, #8bc34a, #cddc39);
+}
+
+.info-card:nth-child(3)::before {
+  background: linear-gradient(90deg, #ff9800, #ffb74d, #ff5722, #e91e63);
+}
+
+.info-card:nth-child(4)::before {
+  background: linear-gradient(90deg, #9c27b0, #ba68c8, #e91e63, #f48fb1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.card-icon {
+  font-size: 32rpx;
+}
+
+.card-title-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 信息网格 */
+.info-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.info-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4rpx;
+  background: linear-gradient(to bottom, #64b5f6, #42a5f5);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.info-item:nth-child(2)::before {
+  background: linear-gradient(to bottom, #4caf50, #66bb6a);
+}
+
+.info-item:nth-child(3)::before {
+  background: linear-gradient(to bottom, #ff9800, #ffb74d);
+}
+
+.info-item:nth-child(4)::before {
+  background: linear-gradient(to bottom, #9c27b0, #ba68c8);
+}
+
+.info-item:nth-child(5)::before {
+  background: linear-gradient(to bottom, #e91e63, #f48fb1);
+}
+
+.info-item:nth-child(6)::before {
+  background: linear-gradient(to bottom, #00bcd4, #4dd0e1);
+}
+
+.info-item:nth-child(7)::before {
+  background: linear-gradient(to bottom, #8bc34a, #aed581);
+}
+
+.info-item:nth-child(8)::before {
+  background: linear-gradient(to bottom, #ff5722, #ff8a65);
+}
+
+.info-item:active {
+  background: linear-gradient(135deg, #f0f0f8, #e8e8f0);
+  border-radius: 8rpx;
+  margin: 0 -8rpx;
+  padding-left: 8rpx;
+  padding-right: 8rpx;
+}
+
+.info-item:active::before {
+  opacity: 1;
+}
+
+.info-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  flex-shrink: 0;
+  margin-left: 40rpx;
+}
+
+.unit-text {
+  font-size: 22rpx;
+  color: #999;
+  font-weight: 400;
+}
+
+.info-value {
+  flex: 1;
+  text-align: right;
+  font-size: 26rpx;
+  color: #666;
+  margin: 0 20rpx;
+  margin-right: 40rpx;
+}
+
+.info-arrow {
+  font-size: 28rpx;
+  color: #999;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+/* BMI内容 */
+.bmi-content {
+  text-align: center;
+  padding: 16rpx;
+  background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
+  border-radius: 12rpx;
+  border: 1rpx solid #e3f2fd;
+}
+
+.bmi-value {
+  font-size: 72rpx;
+  font-weight: 600;
+  color: #64b5f6;
+  margin-bottom: 12rpx;
+  text-shadow: 0 2rpx 4rpx rgba(100, 181, 246, 0.3);
+}
+
+.bmi-status {
+  font-size: 32rpx;
+  font-weight: 500;
+  margin-bottom: 12rpx;
+}
+
+.bmi-status.normal {
+  color: #4caf50;
+}
+
+.bmi-status.underweight {
+  color: #ff9800;
+}
+
+.bmi-status.overweight {
+  color: #ff9800;
+}
+
+.bmi-status.obese {
+  color: #f44336;
+}
+
+.bmi-desc {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 健康建议 */
+.suggestion-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx;
+  background: linear-gradient(135deg, #ffffff, #f8f9ff);
+  border-radius: 12rpx;
+  border: 1rpx solid #e8e8fa;
+  position: relative;
+  overflow: hidden;
+}
+
+.suggestion-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4rpx;
+  background: linear-gradient(to bottom, #4caf50, #66bb6a);
+}
+
+.suggestion-item:nth-child(2)::before {
+  background: linear-gradient(to bottom, #ff9800, #ffb74d);
+}
+
+.suggestion-item:nth-child(3)::before {
+  background: linear-gradient(to bottom, #64b5f6, #42a5f5);
+}
+
+.suggestion-icon {
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+.suggestion-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.4;
+}
+
+/* 编辑弹窗 */
+.edit-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.edit-modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+
+.edit-modal:not(.show) .modal-content {
+  transform: translate(-50%, -50%) scale(0.8);
+}
+
+.edit-modal.show .modal-content {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.modal-header {
+  padding: 30rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  text-align: center;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-body {
+  padding: 30rpx;
+}
+
+.edit-input {
+  width: 100%;
+  padding: 24rpx;
+  font-size: 28rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  background: #f8f9fa;
+  color: #333;
+}
+
+.edit-input:focus {
+  border-color: #1989fa;
+  background: #fff;
+}
+
+.modal-footer {
+  display: flex;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 32rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  border: none;
+  background: none;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:active {
+  background: #f0f0f0;
+}
+
+.cancel-btn {
+  border-right: 2rpx solid #f0f0f0;
+  color: #666;
+}
+
+.confirm-btn {
+  color: #1989fa;
+  font-weight: 600;
+}
+
+/* 健康标签展示区域 */
+.health-tags-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.section-subtitle {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  justify-content: center;
+}
+
+.health-tag {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.health-tag.success {
+  background: rgba(7, 193, 96, 0.1);
+  color: #07c160;
+  border: 2rpx solid rgba(7, 193, 96, 0.3);
+}
+
+.health-tag.warning {
+  background: rgba(255, 151, 106, 0.1);
+  color: #ff976a;
+  border: 2rpx solid rgba(255, 151, 106, 0.3);
+}
+
+.health-tag.danger {
+  background: rgba(255, 71, 87, 0.1);
+  color: #ff4757;
+  border: 2rpx solid rgba(255, 71, 87, 0.3);
+}
+
+.health-tag.info {
+  background: rgba(25, 137, 250, 0.1);
+  color: #1989fa;
+  border: 2rpx solid rgba(25, 137, 250, 0.3);
+}
+
+.health-tag.suggestion {
+  background: rgba(108, 92, 231, 0.1);
+  color: #6c5ce7;
+  border: 2rpx solid rgba(108, 92, 231, 0.3);
+}
+
+.tag-icon {
+  font-size: 20rpx;
+}
+
+.tag-text {
+  font-size: 22rpx;
+}
+
+.tag-delete {
+  font-size: 24rpx;
+  font-weight: bold;
+  color: #999;
+  margin-left: 8rpx;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.tag-delete:hover {
+  color: #ff4757;
+}
+
+/* 健康数据报告区域 */
+.health-report-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 健康得分卡片 */
+.health-score-card {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  color: #fff;
+  text-align: center;
+}
+
+.score-header {
+  margin-bottom: 20rpx;
+}
+
+.score-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.score-desc {
+  font-size: 22rpx;
+  opacity: 0.8;
+  display: block;
+}
+
+.score-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30rpx;
+}
+
+.score-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.score-value {
+  font-size: 72rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.score-unit {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.score-level {
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.score-level.excellent {
+  background: rgba(7, 193, 96, 0.8);
+}
+
+.score-level.good {
+  background: rgba(25, 137, 250, 0.8);
+}
+
+.score-level.fair {
+  background: rgba(255, 151, 106, 0.8);
+}
+
+.score-level.poor {
+  background: rgba(255, 71, 87, 0.8);
+}
+
+/* 健康指标网格 */
+.health-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  border-left: 4rpx solid;
+  transition: all 0.3s ease;
+}
+
+.metric-item:active {
+  transform: scale(0.98);
+  background: #e9ecef;
+}
+
+.bmi-metric {
+  border-left-color: #1989fa;
+}
+
+.calories-metric {
+  border-left-color: #ff6b35;
+}
+
+.water-metric {
+  border-left-color: #07c160;
+}
+
+.exercise-metric {
+  border-left-color: #6c5ce7;
+}
+
+.metric-icon {
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+.metric-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.metric-label {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.metric-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.metric-status {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.metric-status.normal {
+  color: #07c160;
+}
+
+.metric-status.underweight {
+  color: #ff976a;
+}
+
+.metric-status.overweight {
+  color: #ff976a;
+}
+
+.metric-status.obese {
+  color: #ff4757;
+}
+
+/* 响应式适配 */
+@media (max-width: 750rpx) {
+  .health-profile-container {
+    padding: 16rpx;
+    padding-top: 100rpx;
+  }
+  
+  .info-card,
+  .health-tags-section,
+  .health-report-section {
+    padding: 24rpx;
+  }
+  
+  .page-header {
+    padding: 24rpx;
+  }
+  
+  .info-item {
+    padding: 20rpx;
+  }
+  
+  .modal-content {
+    width: 90%;
+  }
+  
+  .modal-header,
+  .modal-body {
+    padding: 24rpx;
+  }
+  
+  .modal-btn {
+    padding: 28rpx;
+  }
+  
+  .health-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .score-display {
+    flex-direction: column;
+    gap: 20rpx;
+  }
+  
+  .tags-container {
+    justify-content: flex-start;
+  }
+} 
+
+/* 选项选择弹窗样式 */
+.options-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.options-modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.options-modal .modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.options-modal .modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: transform 0.3s ease;
+  box-shadow: 0 20rpx 40rpx rgba(0, 0, 0, 0.2);
+}
+
+.options-modal.show .modal-content {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.options-list {
+  max-height: 600rpx;
+  overflow-y: auto;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.option-item:last-child {
+  border-bottom: none;
+}
+
+.option-item:active {
+  background: #f8f9fa;
+}
+
+.option-item.selected {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.option-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.option-item.selected .option-text {
+  color: #1976d2;
+  font-weight: 500;
+}
+
+.option-check {
+  font-size: 32rpx;
+  color: #1976d2;
+  font-weight: bold;
+}

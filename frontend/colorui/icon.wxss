@@ -1,0 +1,33 @@
+/* ColorUI图标 - 使用Emoji兜底方案 */
+[class*="cuIcon-"] {
+  font-size: inherit;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* 图标内容定义 */
+.cuIcon-add:before { content: "➕"; }
+.cuIcon-activity:before { content: "🏃"; }
+.cuIcon-back:before { content: "⬅️"; }
+.cuIcon-camera:before { content: "📷"; }
+.cuIcon-calendar:before { content: "📅"; }
+.cuIcon-close:before { content: "❌"; }
+.cuIcon-edit:before { content: "✏️"; }
+.cuIcon-favorfill:before { content: "❤️"; }
+.cuIcon-homefill:before { content: "🏠"; }
+.cuIcon-lock:before { content: "🔒"; }
+.cuIcon-messagefill:before { content: "💬"; }
+.cuIcon-notification:before { content: "🔔"; }
+.cuIcon-people:before { content: "👤"; }
+.cuIcon-profile:before { content: "📋"; }
+.cuIcon-right:before { content: "➡️"; }
+.cuIcon-send:before { content: "📤"; }
+.cuIcon-servicefill:before { content: "🤖"; }
+.cuIcon-tag:before { content: "🏷️"; }
+.cuIcon-tagfill:before { content: "🏷️"; }
+.cuIcon-target:before { content: "🎯"; }
+.cuIcon-time:before { content: "⏰"; }
+.cuIcon-video:before { content: "🎥"; } 

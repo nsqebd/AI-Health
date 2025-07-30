@@ -1,0 +1,40 @@
+<view class="floating-ai {{isDragging ? 'dragging' : ''}}" 
+      wx:if="{{visible}}" 
+      style="{{positionStyle}}"
+      bindtap="handleClick" 
+      bindlongpress="handleLongPressStart" 
+      bindtouchend="handleLongPressEnd"
+      bindtouchstart="handleTouchStart"
+      bindtouchmove="handleTouchMove"
+      bindtouchend="handleTouchEnd">
+  <view class="drag-indicator"></view>
+  <view class="ai-avatar-container">
+    <!-- AI头像图片 -->
+    <image class="ai-avatar float-animation" src="/images/doctor-2.png" mode="aspectFill"></image>
+    
+    <!-- 消息提示红点 -->
+    <view class="message-dot" wx:if="{{hasNewMessage}}">
+    </view>
+    
+    <!-- 长按菜单提示 -->
+    <view class="tip-bubble" wx:if="{{showTip}}">
+      <text>长按查看更多功能</text>
+    </view>
+  </view>
+  
+  <!-- 长按快捷菜单 -->
+  <view class="quick-menu" wx:if="{{showMenu}}" catchtap="stopPropagation">
+    <view class="menu-item" bindtap="openCamera">
+      <view class="menu-icon camera">📷</view>
+      <text class="menu-text">快速拍照</text>
+    </view>
+    <view class="menu-item" bindtap="openProfile">
+      <view class="menu-icon profile">👤</view>
+      <text class="menu-text">健康档案</text>
+    </view>
+    <view class="menu-item" bindtap="openTools">
+      <view class="menu-icon tools">🏃</view>
+      <text class="menu-text">运动工具</text>
+    </view>
+  </view>
+</view> 

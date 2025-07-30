@@ -1,0 +1,187 @@
+<view class="tcm-container">
+  <!-- 顶部标题区域 -->
+  <view class="header-section">
+    <view class="page-title">
+      <text class="title-icon">🌿</text>
+      <text class="title-text">中医养生</text>
+    </view>
+    <view class="subtitle">AI中医诊断，为您推荐个性化调理方案</view>
+  </view>
+
+    <!-- 诊断功能区域 -->
+  <view class="diagnosis-section">
+    <!-- 身体部位拍照和症状描述 -->
+    <view class="diagnosis-card">
+      <view class="card-header">
+        <text class="card-icon">🔍</text>
+        <text class="card-title">AI中医诊断</text>
+      </view>
+      <view class="card-content">
+        <!-- 部位选择 -->
+        <view class="body-parts-selection">
+          <text class="selection-title">选择拍照部位（可选）：</text>
+          <view class="selection-tip">
+            <text class="tip-icon">💡</text>
+            <text class="tip-text">上传照片，AI能更好地分析您的体质特征</text>
+          </view>
+          <view class="parts-grid">
+            <view class="part-item {{selectedPart === 'tongue' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="tongue">
+              <text class="part-icon">👅</text>
+              <text class="part-name">舌苔</text>
+            </view>
+            <view class="part-item {{selectedPart === 'face' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="face">
+              <text class="part-icon">😊</text>
+              <text class="part-name">面部</text>
+            </view>
+            <view class="part-item {{selectedPart === 'eyes' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="eyes">
+              <text class="part-icon">👀</text>
+              <text class="part-name">眼睛</text>
+            </view>
+            <view class="part-item {{selectedPart === 'skin' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="skin">
+              <text class="part-icon">🤚</text>
+              <text class="part-name">皮肤</text>
+            </view>
+            <view class="part-item {{selectedPart === 'nails' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="nails">
+              <text class="part-icon">💅</text>
+              <text class="part-name">指甲</text>
+            </view>
+            <view class="part-item {{selectedPart === 'other' ? 'selected' : ''}}" 
+                  bindtap="selectPart" data-part="other">
+              <text class="part-icon">🔍</text>
+              <text class="part-name">其他</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="upload-area" wx:if="{{!bodyImage && selectedPart}}">
+          <view class="upload-buttons">
+            <button class="upload-btn camera-btn" bindtap="takeBodyPhoto">
+              <text class="btn-icon">📷</text>
+              <text class="btn-text">拍照{{getPartName(selectedPart)}}</text>
+            </button>
+            <button class="upload-btn album-btn" bindtap="chooseBodyFromAlbum">
+              <text class="btn-icon">🖼️</text>
+              <text class="btn-text">从相册选择</text>
+            </button>
+          </view>
+        </view>
+        
+        <!-- 已拍摄的身体部位图片 -->
+        <view class="body-preview" wx:if="{{bodyImage}}">
+          <view class="image-info">
+            <text class="part-label">{{getPartName(selectedPart)}}</text>
+          </view>
+          <image class="body-image" src="{{bodyImage}}" mode="aspectFill"></image>
+          <view class="image-actions">
+            <view class="action-btn secondary-btn" bindtap="retakeBodyPhoto">
+              <text class="btn-icon">🔄</text>
+              <text class="btn-text">重新拍摄</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 症状描述 -->
+        <view class="symptom-section">
+          <text class="symptom-title">症状描述：</text>
+          <textarea class="symptom-input" 
+                    placeholder="请描述您最近的症状感受，如：容易疲劳、口干、失眠等..."
+                    value="{{symptoms}}"
+                    bindinput="onSymptomInput"
+                    maxlength="200">
+          </textarea>
+          <view class="symptom-examples">
+            <text class="example-title">常见症状参考：</text>
+            <view class="example-tags">
+              <text class="example-tag" wx:for="{{commonSymptoms}}" wx:key="*this" 
+                    bindtap="addSymptom" data-symptom="{{item}}">{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- AI诊断按钮 -->
+        <view class="diagnosis-actions">
+          <button class="diagnosis-btn" bindtap="analyzeAll">
+            <text class="btn-icon">🤖</text>
+            <text class="btn-text">{{bodyImage ? 'AI综合分析' : 'AI诊断症状'}}</text>
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分析中状态 - 中央弹窗 -->
+  <view class="analyzing-overlay" wx:if="{{isAnalyzing}}">
+    <view class="analyzing-modal">
+      <view class="analyzing-content">
+        <view class="analyzing-icon">🔬</view>
+        <text class="analyzing-text">AI正在分析您的体质...</text>
+        <view class="analyzing-progress">
+          <view class="progress-bar">
+            <view class="progress-fill"></view>
+          </view>
+        </view>
+        <view class="analyzing-tips">
+          <text>• 辨识体质类型</text>
+          <text>• 生成调理方案</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="history-section" wx:if="{{historyRecords.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">📋 历史记录</text>
+      <text class="section-subtitle">查看往期诊断结果</text>
+    </view>
+    
+    <view class="history-container">
+      <scroll-view class="history-list" scroll-x="{{true}}" show-scrollbar="{{false}}">
+        <view class="history-items">
+          <view 
+            wx:for="{{historyRecords}}" 
+            wx:key="id" 
+            class="history-item"
+            bindtap="viewHistoryRecord"
+            data-index="{{index}}">
+            <view class="history-card">
+              <!-- 删除按钮 -->
+              <view class="delete-btn" catchtap="deleteHistoryRecord" data-id="{{item.id}}" data-index="{{index}}">
+                <text class="delete-icon">✕</text>
+              </view>
+              
+              <view class="history-image-container">
+                <image class="history-thumb" src="{{item.bodyImage || '/images/NoUpLoad.png'}}" mode="aspectFill"></image>
+                <view class="history-overlay">
+                  <text class="history-icon">🔍</text>
+                </view>
+              </view>
+              <view class="history-info">
+                <text class="history-type">{{item.constitutionType}}</text>
+                <text class="history-time">{{item.timeStr}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 全局悬浮AI助手 -->
+  <floating-ai 
+    visible="{{floatingAIVisible}}" 
+    bind:click="showChatFromFloating">
+  </floating-ai>
+
+  <!-- 聊天弹窗 -->
+  <chat-popup 
+    visible="{{chatVisible}}" 
+    bind:close="closeChatPopup"
+    bind:toggleSticky="toggleStickyMode">
+  </chat-popup>
+</view> 
