@@ -111,6 +111,9 @@ Page({
       
       wx.setStorageSync('dietAnalysisHistory', savedResults)
       
+      // 计算并保存今日摄入热量
+      this.updateTodayCalories()
+      
       wx.showToast({
         title: '保存成功',
         icon: 'success'
@@ -118,6 +121,46 @@ Page({
     } catch (error) {
       console.error('保存失败:', error)
       this.showError('保存失败，请重试')
+    }
+  },
+
+  // 更新今日摄入热量
+  updateTodayCalories() {
+    try {
+      // 获取当前分析结果的总热量
+      let totalCalories = 0
+      if (this.data.analysisResult && this.data.analysisResult.nutrition) {
+        totalCalories = this.data.analysisResult.nutrition.total_calories || 0
+      } else if (this.data.analysisResult && this.data.analysisResult.dishAnalysis) {
+        // 如果没有总营养信息，计算所有菜品的总热量
+        totalCalories = this.data.analysisResult.dishAnalysis.reduce((sum, dish) => {
+          return sum + (dish.calories || 0)
+        }, 0)
+      }
+
+      if (totalCalories > 0) {
+        // 获取今日已摄入的热量
+        const today = new Date().toDateString()
+        const dailyCalories = wx.getStorageSync('dailyCalories') || {}
+        
+        // 累加今日摄入热量
+        if (!dailyCalories[today]) {
+          dailyCalories[today] = 0
+        }
+        dailyCalories[today] += totalCalories
+        
+        // 保存到本地存储
+        wx.setStorageSync('dailyCalories', dailyCalories)
+        
+        // 更新全局数据
+        if (app.globalData) {
+          app.globalData.todayCalories = dailyCalories[today]
+        }
+        
+        console.log('今日摄入热量已更新:', dailyCalories[today])
+      }
+    } catch (error) {
+      console.error('更新今日摄入热量失败:', error)
     }
   },
 

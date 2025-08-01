@@ -20,17 +20,12 @@
               </view>
             </view>
             <view class="constitution-desc">{{analysisResult.constitution.description}}</view>
-            <view class="constitution-tags">
-              <view class="constitution-tag" wx:for="{{analysisResult.constitution.characteristics}}" wx:key="*this">
-                <text class="tag-text">{{item}}</text>
-              </view>
-            </view>
           </view>
 
           <!-- 身体部位分析部分 -->
           <view class="body-part" wx:if="{{analysisResult.bodyAnalysis}}">
             <view class="body-part-header">
-              <text class="body-part-title">{{getPartIcon(selectedPart)}} {{getPartName(selectedPart)}}分析</text>
+              <text class="body-part-title">{{getPartIcon(selectedPart)}} {{getPartName(selectedPart)}}</text>
             </view>
             
             <view class="body-analysis-content">
@@ -57,20 +52,6 @@
           </view>
           <view class="guide-content">
             <text class="guide-text">通过上传舌苔、面部等部位的照片，AI可以为您提供更精准的中医体质分析和个性化调理建议。</text>
-            <view class="guide-benefits">
-              <view class="benefit-item">
-                <text class="benefit-icon">🎯</text>
-                <text class="benefit-text">更准确的体质辨识</text>
-              </view>
-              <view class="benefit-item">
-                <text class="benefit-icon">🌿</text>
-                <text class="benefit-text">个性化中药推荐</text>
-              </view>
-              <view class="benefit-item">
-                <text class="benefit-icon">💡</text>
-                <text class="benefit-text">针对性调理方案</text>
-              </view>
-            </view>
           </view>
           <button class="guide-btn" bindtap="goBackToUpload">
             <text class="btn-icon">📸</text>
@@ -88,7 +69,6 @@
         
         <view class="herb-list">
           <view class="herb-item" wx:for="{{analysisResult.herbs}}" wx:key="id">
-            <image class="herb-image" src="{{item.image}}" mode="aspectFill"></image>
             <view class="herb-content">
               <view class="herb-header">
                 <text class="herb-name">{{item.name}}</text>
@@ -113,10 +93,9 @@
         <view class="section-header">
           <text class="section-title">💡 调理建议</text>
         </view>
-        <view class="tips-list">
-          <view class="tip-item" wx:for="{{analysisResult.tips}}" wx:key="*this">
-            <text class="tip-dot">•</text>
-            <text class="tip-text">{{item}}</text>
+        <view class="tips-tags">
+          <view class="tip-tag" wx:for="{{analysisResult.tips}}" wx:key="*this">
+            <text class="tag-text">{{item}}</text>
           </view>
         </view>
       </view>

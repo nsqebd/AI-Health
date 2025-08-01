@@ -99,10 +99,14 @@ Page({
     this.setData({
       floatingAIVisible: !this.data.chatVisible
     });
+    
     // 刷新用户头像
     this.loadUserAvatar();
     // 刷新健康数据
     this.initHealthData();
+    
+    // 更新今日摄入热量显示
+    this.updateTodayCaloriesDisplay();
   },
 
   onReady: function () {
@@ -284,11 +288,17 @@ Page({
   initHealthData: function() {
     try {
       const healthData = wx.getStorageSync('healthData');
+      
+      // 获取今日摄入热量
+      const today = new Date().toDateString()
+      const dailyCalories = wx.getStorageSync('dailyCalories') || {}
+      const todayCalories = dailyCalories[today] || 0
+      
       if (healthData) {
         this.setData({
           todaySteps: healthData.todaySteps || 0,
           caloriesBurned: healthData.caloriesBurned || 0,
-          todayCalories: healthData.todayCalories || 0,
+          todayCalories: todayCalories, // 使用今日实际摄入热量
           currentFeeling: healthData.currentFeeling || '',
           feelingIcon: this.getFeelingIcon(healthData.currentFeeling || ''),
           feelingSuggestion: healthData.feelingSuggestion || '请填写身体感受',
@@ -306,7 +316,7 @@ Page({
         this.setData({
           todaySteps: 0,
           caloriesBurned: 0,
-          todayCalories: 0,
+          todayCalories: todayCalories, // 使用今日实际摄入热量
           currentFeeling: '',
           feelingIcon: '❓',
           feelingSuggestion: '请填写身体感受',
@@ -338,6 +348,23 @@ Page({
         return '😞';
       default:
         return '❓';
+    }
+  },
+
+  // 更新今日摄入热量显示
+  updateTodayCaloriesDisplay: function() {
+    try {
+      const today = new Date().toDateString()
+      const dailyCalories = wx.getStorageSync('dailyCalories') || {}
+      const todayCalories = dailyCalories[today] || 0
+      
+      this.setData({
+        todayCalories: todayCalories
+      })
+      
+      console.log('今日摄入热量已更新显示:', todayCalories)
+    } catch (error) {
+      console.error('更新今日摄入热量显示失败:', error)
     }
   },
 
