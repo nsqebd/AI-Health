@@ -24,6 +24,14 @@
     "chat-popup": "/components/chat-popup/chat-popup",
     "floating-ai": "/components/floating-ai/floating-ai"
   },
+  "permission": {
+    "scope.camera": {
+      "desc": "用于拍摄菜品照片进行营养分析"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于保存分析结果图片"
+    }
+  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

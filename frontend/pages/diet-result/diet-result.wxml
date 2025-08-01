@@ -37,8 +37,11 @@
               <text class="dish-name">{{item.name}}</text>
               <text class="dish-reason">{{item.recommendationReason}}</text>
             </view>
-            <view class="dish-nutrition-row">
-              <text class="nutrition-item">热量: {{item.calories}}大卡 | 蛋白质: {{item.protein}}g | 碳水: {{item.carbs}}g | 脂肪: {{item.fat}}g</text>
+            <view class="dish-nutrition">
+              <text class="nutrition-item">热量: {{item.calories}}大卡</text>
+              <text class="nutrition-item">蛋白质: {{item.protein}}g</text>
+              <text class="nutrition-item">碳水化合物: {{item.carbs}}g</text>
+              <text class="nutrition-item">脂肪: {{item.fat}}g</text>
             </view>
           </view>
         </view>

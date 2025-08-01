@@ -75,14 +75,40 @@ Page({
   },
 
   onShow: function () {
-    // 重置页面状态
+    // 重置页面状态，但保留用户选择的图片
     this.setData({
       analysisResult: null,
-      menuImage: '',
       isAnalyzing: false
     });
+    
+    // 恢复保存的图片路径
+    const savedImage = wx.getStorageSync('dietMenuImage');
+    if (savedImage) {
+      // 检查临时文件是否还存在
+      wx.getFileInfo({
+        filePath: savedImage,
+        success: (res) => {
+          console.log('临时文件存在，恢复图片路径:', savedImage);
+          this.setData({
+            menuImage: savedImage
+          });
+        },
+        fail: (error) => {
+          console.log('临时文件已过期，清除保存的路径');
+          wx.removeStorageSync('dietMenuImage');
+        }
+      });
+    }
+    
     // 确保页面显示时重新加载数据
     this.loadSampleDishes();
+    
+    // 调试信息
+    console.log('Diet页面显示，当前状态:', {
+      mealType: this.data.mealType,
+      analysisMode: this.data.analysisMode,
+      menuImage: this.data.menuImage
+    });
   },
 
   // 加载每日推荐
@@ -226,16 +252,34 @@ Page({
       return;
     }
     
+    this.chooseImageFromCamera();
+  },
+
+  // 从相机选择图片
+  chooseImageFromCamera: function() {
     wx.chooseImage({
       count: 1,
       sourceType: ['camera'],
       success: (res) => {
         const imagePath = res.tempFilePaths[0];
+        console.log('拍照成功，图片路径:', imagePath);
         this.setData({
           menuImage: imagePath
         });
+        console.log('menuImage已设置:', this.data.menuImage);
+        
+        // 保存图片路径到本地存储
+        wx.setStorageSync('dietMenuImage', imagePath);
+        
+        // 显示成功提示
+        wx.showToast({
+          title: '拍照成功',
+          icon: 'success',
+          duration: 1500
+        });
       },
-      fail: () => {
+      fail: (error) => {
+        console.error('拍照失败:', error);
         wx.showToast({
           title: '拍照失败',
           icon: 'none'
@@ -256,16 +300,34 @@ Page({
       return;
     }
     
+    this.chooseImageFromAlbum();
+  },
+
+  // 从相册选择图片
+  chooseImageFromAlbum: function() {
     wx.chooseImage({
       count: 1,
       sourceType: ['album'],
       success: (res) => {
         const imagePath = res.tempFilePaths[0];
+        console.log('选择图片成功，图片路径:', imagePath);
         this.setData({
           menuImage: imagePath
         });
+        console.log('menuImage已设置:', this.data.menuImage);
+        
+        // 保存图片路径到本地存储
+        wx.setStorageSync('dietMenuImage', imagePath);
+        
+        // 显示成功提示
+        wx.showToast({
+          title: '选择成功',
+          icon: 'success',
+          duration: 1500
+        });
       },
-      fail: () => {
+      fail: (error) => {
+        console.error('选择图片失败:', error);
         wx.showToast({
           title: '选择图片失败',
           icon: 'none'
@@ -279,7 +341,12 @@ Page({
     this.setData({
       menuImage: ''
     });
+    // 清除保存的图片路径
+    wx.removeStorageSync('dietMenuImage');
+    console.log('已清除选择的图片');
   },
+
+
 
   // 开始分析
   startAnalysis: function() {

@@ -14,7 +14,7 @@ const config = {
 }
 
 // 根据环境选择配置
-const env = 'development' // 可以通过环境变量或构建工具动态设置
+const env = 'development' // 临时使用开发环境配置，让体验版也能访问
 const currentConfig = config[env]
 
 // API端点
