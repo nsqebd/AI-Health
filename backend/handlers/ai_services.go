@@ -575,36 +575,31 @@ func (h *AIServicesHandler) buildHealthProfileAnalysisPrompt(req models.HealthPr
 
 // parseDietAnalysisResponse 解析饮食分析AI响应（改进版）
 func (h *AIServicesHandler) parseDietAnalysisResponse(aiResponse string, _ models.DietAnalysisRequest) *models.DietAnalysisData {
-	// 添加详细的错误日志
-	fmt.Printf("开始解析饮食分析响应，原始响应长度: %d\n", len(aiResponse))
-
 	// 尝试从AI响应中提取JSON数据
 	jsonStr, err := h.jsonParser.ExtractJSONFromResponse(aiResponse)
 	if err != nil {
-		fmt.Printf("JSON提取失败: %v, 原始响应: %s\n", err, aiResponse[:min(200, len(aiResponse))])
+		fmt.Printf("饮食分析JSON提取失败: %v\n", err)
 		return nil
 	}
-
-	fmt.Printf("提取的JSON: %s\n", jsonStr[:min(200, len(jsonStr))])
 
 	// 解析JSON
 	var aiData map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &aiData); err != nil {
-		fmt.Printf("JSON解析失败: %v\n", err)
+		fmt.Printf("饮食分析JSON解析失败: %v\n", err)
 		return nil
 	}
 
 	// 提取数据
 	recommendations := h.parseDietRecommendations(aiData)
 	if len(recommendations) == 0 {
-		fmt.Printf("没有有效的推荐数据\n")
+		fmt.Printf("饮食分析：没有有效的推荐数据\n")
 		return nil
 	}
 
 	nutrition := h.parseNutritionInfo(aiData)
 	healthScore := getFloat(aiData, "health_score", 0)
 	if healthScore == 0 {
-		fmt.Printf("健康评分无效\n")
+		fmt.Printf("饮食分析：健康评分无效\n")
 		return nil
 	}
 
@@ -661,22 +656,17 @@ func getString(m map[string]interface{}, key, defaultValue string) string {
 
 // parseTCMAnalysisResponse 解析中医分析AI响应（改进版）
 func (h *AIServicesHandler) parseTCMAnalysisResponse(aiResponse string, _ models.TCMAnalysisRequest) *models.TCMAnalysisData {
-	// 添加详细的错误日志
-	fmt.Printf("开始解析中医分析响应，原始响应长度: %d\n", len(aiResponse))
-
 	// 尝试从AI响应中提取JSON数据
 	jsonStr, err := h.jsonParser.ExtractJSONFromResponse(aiResponse)
 	if err != nil {
-		fmt.Printf("JSON提取失败: %v, 原始响应: %s\n", err, aiResponse[:min(200, len(aiResponse))])
+		fmt.Printf("中医分析JSON提取失败: %v\n", err)
 		return nil
 	}
-
-	fmt.Printf("提取的JSON: %s\n", jsonStr[:min(200, len(jsonStr))])
 
 	// 解析JSON
 	var aiData map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &aiData); err != nil {
-		fmt.Printf("JSON解析失败: %v\n", err)
+		fmt.Printf("中医分析JSON解析失败: %v\n", err)
 		return nil
 	}
 
@@ -689,7 +679,7 @@ func (h *AIServicesHandler) parseTCMAnalysisResponse(aiResponse string, _ models
 			constitutionType = getString(aiData, "体质类型", "")
 			if constitutionType == "" {
 				// 不返回默认值，直接返回nil表示解析失败
-				fmt.Printf("体质类型解析失败\n")
+				fmt.Printf("中医分析：体质类型解析失败\n")
 				return nil
 			}
 		}
@@ -702,7 +692,7 @@ func (h *AIServicesHandler) parseTCMAnalysisResponse(aiResponse string, _ models
 			constitutionDesc = getString(aiData, "体质描述", "")
 			if constitutionDesc == "" {
 				// 不返回默认值，直接返回nil表示解析失败
-				fmt.Printf("体质描述解析失败\n")
+				fmt.Printf("中医分析：体质描述解析失败\n")
 				return nil
 			}
 		}
@@ -750,7 +740,7 @@ func (h *AIServicesHandler) parseTCMAnalysisResponse(aiResponse string, _ models
 		}
 	}
 
-	fmt.Printf("解析结果: constitution_type=%s, health_tips_count=%d\n", constitutionType, len(healthTips))
+	fmt.Printf("中医分析解析完成: 体质类型=%s, 健康建议数量=%d\n", constitutionType, len(healthTips))
 
 	return &models.TCMAnalysisData{
 		ConstitutionType:    constitutionType,
@@ -768,7 +758,7 @@ func (h *AIServicesHandler) parseHealthProfileAnalysisResponse(aiResponse string
 	// 尝试从AI响应中提取JSON数据
 	jsonStr, err := h.jsonParser.ExtractJSONFromResponse(aiResponse)
 	if err != nil {
-		fmt.Printf("健康档案分析JSON提取失败: %v, 原始响应: %s\n", err, aiResponse[:min(200, len(aiResponse))])
+		fmt.Printf("健康档案分析JSON提取失败: %v\n", err)
 		return nil
 	}
 
@@ -782,13 +772,13 @@ func (h *AIServicesHandler) parseHealthProfileAnalysisResponse(aiResponse string
 	// 提取健康评分
 	healthScore := getFloat(aiData, "health_score", 0)
 	if healthScore == 0 {
-		fmt.Printf("健康评分解析失败\n")
+		fmt.Printf("健康档案分析：健康评分解析失败\n")
 		return nil
 	}
 
 	scoreLevel := getString(aiData, "score_level", "")
 	if scoreLevel == "" {
-		fmt.Printf("评分等级解析失败\n")
+		fmt.Printf("健康档案分析：评分等级解析失败\n")
 		return nil
 	}
 
@@ -1070,13 +1060,13 @@ func (h *AIServicesHandler) parseVideoAnalysisResponse(aiResponse string, _ mode
 	// 提取数据
 	actionName := getString(aiData, "action_name", "")
 	if actionName == "" {
-		fmt.Printf("动作名称解析失败\n")
+		fmt.Printf("视频分析：动作名称解析失败\n")
 		return nil // 动作名称无效，返回nil
 	}
 
 	overallScore := getFloat(aiData, "overall_score", 0)
 	if overallScore == 0 {
-		fmt.Printf("整体评分解析失败\n")
+		fmt.Printf("视频分析：整体评分解析失败\n")
 		return nil // 评分无效，返回nil
 	}
 
@@ -1107,7 +1097,7 @@ func (h *AIServicesHandler) parseVideoAnalysisResponse(aiResponse string, _ mode
 		exercisePlan = h.parseExercisePlan(planData)
 	} else {
 		// 如果没有训练计划数据，返回nil表示解析失败
-		fmt.Printf("训练计划数据缺失\n")
+		fmt.Printf("视频分析：训练计划数据缺失\n")
 		return nil
 	}
 
@@ -1808,7 +1798,7 @@ func (h *AIServicesHandler) parseSmartRecommendationResponse(aiResponse string, 
 	// 解析JSON
 	var aiData map[string]interface{}
 	if err := json.Unmarshal([]byte(jsonStr), &aiData); err != nil {
-		fmt.Printf("JSON解析失败: %v\n", err)
+		fmt.Printf("智能推荐JSON解析失败: %v\n", err)
 		return nil
 	}
 

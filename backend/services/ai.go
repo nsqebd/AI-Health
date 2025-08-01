@@ -922,8 +922,30 @@ func (s *AIService) writeAILog(log *AICallLog) {
 	// 生成日志文件名（按日期）
 	logFile := fmt.Sprintf("%s/ai_calls_%s.log", logDir, time.Now().Format("2006-01-02"))
 
-	// 序列化日志
-	logData, err := json.MarshalIndent(log, "", "  ")
+	// 创建简化的日志记录，不包含具体的请求和响应内容
+	simpleLog := map[string]interface{}{
+		"timestamp":    log.Timestamp.Format("2006-01-02 15:04:05"),
+		"request_id":   log.RequestID,
+		"user_id":      log.UserID,
+		"service_type": log.ServiceType,
+		"status":       log.Status,
+		"duration_ms":  log.Duration,
+		"error":        log.Error,
+		"request_info": map[string]interface{}{
+			"has_media":   log.Request["has_media"],
+			"model":       log.Request["model"],
+			"max_tokens":  log.Request["max_tokens"],
+			"temperature": log.Request["temperature"],
+			"context_len": len(log.Request["context"].([]string)),
+		},
+		"response_info": map[string]interface{}{
+			"response_length": len(log.Response),
+			"has_response":    log.Response != "",
+		},
+	}
+
+	// 序列化简化日志
+	logData, err := json.MarshalIndent(simpleLog, "", "  ")
 	if err != nil {
 		fmt.Printf("序列化日志失败: %v\n", err)
 		return
@@ -938,13 +960,19 @@ func (s *AIService) writeAILog(log *AICallLog) {
 	defer file.Close()
 
 	// 写入日志条目
-	logEntry := fmt.Sprintf("=== AI调用日志 ===\n时间: %s\n请求ID: %s\n%s\n\n",
-		log.Timestamp.Format("2006-01-02 15:04:05"),
-		log.RequestID,
-		string(logData))
+	logEntry := fmt.Sprintf("=== AI调用日志 ===\n%s\n\n", string(logData))
 
 	if _, err := file.WriteString(logEntry); err != nil {
 		fmt.Printf("写入日志失败: %v\n", err)
+	}
+
+	// 在控制台只显示简要信息
+	if log.Status == "success" {
+		fmt.Printf("✅ AI调用成功 - 请求ID: %s, 服务类型: %s, 耗时: %dms\n",
+			log.RequestID, log.ServiceType, log.Duration)
+	} else {
+		fmt.Printf("❌ AI调用失败 - 请求ID: %s, 服务类型: %s, 错误: %s\n",
+			log.RequestID, log.ServiceType, log.Error)
 	}
 }
 
