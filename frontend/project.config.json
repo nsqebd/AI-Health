@@ -20,7 +20,15 @@
     "useCompilerPlugins": false,
     "minifyWXML": true,
     "urlCheck": false,
-    "checkSiteMap": false
+    "checkSiteMap": false,
+    "compileWorklet": false,
+    "uploadWithSourceMap": true,
+    "minifyWXSS": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
   },
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
@@ -29,5 +37,6 @@
     "include": []
   },
   "appid": "wxd80c131c0b8b1b17",
-  "editorSetting": {}
+  "editorSetting": {},
+  "libVersion": "3.8.11"
 }

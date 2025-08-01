@@ -129,14 +129,20 @@ Page({
   // 调用注册API
   callRegisterAPI(userData) {
     return new Promise((resolve, reject) => {
-      wx.request({
+      console.log('开始注册请求，URL:', api.user.register)
+      console.log('请求数据:', userData)
+      
+      const requestTask = wx.request({
         url: api.user.register,
         method: 'POST',
         data: userData,
         header: {
           'Content-Type': 'application/json'
         },
+        timeout: 30000, // 30秒超时
         success: (res) => {
+          console.log('注册请求成功，状态码:', res.statusCode)
+          console.log('响应数据:', res.data)
           if (res.statusCode === 200) {
             resolve(res.data)
           } else {
@@ -144,9 +150,15 @@ Page({
           }
         },
         fail: (err) => {
+          console.error('注册请求失败:', err)
           reject(err)
         }
       })
+      
+      // 添加请求超时监听
+      setTimeout(() => {
+        console.log('请求超时检查...')
+      }, 5000)
     })
   },
 

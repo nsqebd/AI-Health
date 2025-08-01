@@ -2,7 +2,7 @@
 const config = {
   // 开发环境配置
   development: {
-    baseURL: 'http://10.30.22.237:8080',
+    baseURL: 'http://10.30.10.65:8080',
     apiVersion: 'v1'
   },
   
@@ -108,6 +108,7 @@ const request = {
         header: {
           'Content-Type': 'application/json'
         },
+        timeout: 30000, // 30秒超时
         success: (res) => {
           if (res.statusCode === 200) {
             resolve(res.data)
@@ -132,6 +133,7 @@ const request = {
         header: {
           'Content-Type': 'application/json'
         },
+        timeout: 30000, // 30秒超时
         success: (res) => {
           if (res.statusCode === 200) {
             resolve(res.data)

@@ -118,15 +118,7 @@
       </view>
       <view class="tip-item">
         <text class="tip-icon">📹</text>
-        <text class="tip-text">支持MP4格式，建议使用H.264编码</text>
-      </view>
-      <view class="tip-item">
-        <text class="tip-icon">⚠️</text>
-        <text class="tip-text">如遇播放问题，请尝试重新录制或转换格式</text>
-      </view>
-      <view class="tip-item">
-        <text class="tip-icon">🤖</text>
-        <text class="tip-text">视频分析：AI直接分析视频内容，提供专业运动建议</text>
+        <text class="tip-text">支持MP4格式，如遇播放问题，请尝试重新录制</text>
       </view>
     </view>
   </view>
