@@ -8,6 +8,7 @@ import (
 
 	"myai-backend/models"
 	"myai-backend/services"
+	"myai-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,21 +35,17 @@ func NewChatHandler(aiService *services.AIService, chatService *services.ChatSer
 
 // HealthCheck 健康检查
 func (h *ChatHandler) HealthCheck(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"success":   true,
-		"message":   "服务运行正常",
+	response := gin.H{
 		"timestamp": time.Now().Unix(),
-	})
+	}
+	utils.Success(c, response, "服务运行正常")
 }
 
 // CreateSession 创建聊天会话
 func (h *ChatHandler) CreateSession(c *gin.Context) {
 	var req models.CreateSessionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.CreateSessionResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -60,28 +57,18 @@ func (h *ChatHandler) CreateSession(c *gin.Context) {
 
 	// 保存到数据库
 	if err := h.chatService.CreateSession(session); err != nil {
-		c.JSON(http.StatusInternalServerError, models.CreateSessionResponse{
-			Success: false,
-			Message: "创建会话失败: " + err.Error(),
-		})
+		utils.InternalError(c, "创建会话失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, models.CreateSessionResponse{
-		Success: true,
-		Message: "会话创建成功",
-		Data:    session,
-	})
+	utils.Success(c, session, "会话创建成功")
 }
 
 // SendMessage 发送消息
 func (h *ChatHandler) SendMessage(c *gin.Context) {
 	var req models.SendMessageRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.SendMessageResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -95,10 +82,7 @@ func (h *ChatHandler) SendMessage(c *gin.Context) {
 	}
 
 	if err := h.chatService.CreateMessage(userMessage); err != nil {
-		c.JSON(http.StatusInternalServerError, models.SendMessageResponse{
-			Success: false,
-			Message: "保存用户消息失败: " + err.Error(),
-		})
+		utils.InternalError(c, "保存用户消息失败: "+err.Error())
 		return
 	}
 
@@ -178,10 +162,7 @@ func (h *ChatHandler) SendMessage(c *gin.Context) {
 		h.logChatError(req.UserID, req.SessionID, req.Message, context, isFirstTimeUser, userProfile, err)
 
 		// 如果AI服务失败，返回错误信息而不是默认回复
-		c.JSON(http.StatusInternalServerError, models.SendMessageResponse{
-			Success: false,
-			Message: "AI服务调用失败: " + err.Error(),
-		})
+		utils.InternalError(c, "AI服务调用失败: "+err.Error())
 		return
 	}
 
@@ -195,26 +176,37 @@ func (h *ChatHandler) SendMessage(c *gin.Context) {
 	}
 
 	if err := h.chatService.CreateMessage(aiMessage); err != nil {
-		c.JSON(http.StatusInternalServerError, models.SendMessageResponse{
-			Success: false,
-			Message: "保存AI响应失败: " + err.Error(),
-		})
+		utils.InternalError(c, "保存AI响应失败: "+err.Error())
 		return
 	}
 
+	// 更新会话的最后活动时间
+	if err := h.chatService.UpdateSession(&models.ChatSession{
+		ID:        req.SessionID,
+		UpdatedAt: time.Now(),
+	}); err != nil {
+		// 这里不返回错误，因为消息已经保存成功
+		fmt.Printf("更新会话时间失败: %v\n", err)
+	}
+
+	// 构建响应数据
 	aiResponse := &models.AIResponse{
 		Content: aiResponseText,
 		Type:    "text",
 	}
 
-	c.JSON(http.StatusOK, models.SendMessageResponse{
-		Success:   true,
-		Message:   "消息发送成功",
-		Data:      &models.MessageData{AIResponse: aiResponse},
-		SessionID: req.SessionID,
-		// 添加信息更新状态
-		InfoUpdated: hasInfoUpdate,
-	})
+	messageData := &models.MessageData{
+		AIResponse: aiResponse,
+	}
+
+	responseData := gin.H{
+		"data":           messageData,
+		"session_id":     req.SessionID,
+		"info_updated":   hasInfoUpdate,
+		"extracted_info": newUserInfo,
+	}
+
+	utils.Success(c, responseData, "消息发送成功")
 }
 
 // SendMessageStream 流式发送消息
@@ -580,10 +572,7 @@ func (h *ChatHandler) getChatContext(sessionID, userID string) []string {
 func (h *ChatHandler) GetSessions(c *gin.Context) {
 	userID := c.Query("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, models.GetSessionsResponse{
-			Success: false,
-			Message: "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
@@ -592,29 +581,22 @@ func (h *ChatHandler) GetSessions(c *gin.Context) {
 	offset := 0
 	sessions, total, err := h.chatService.GetSessionsByUser(userID, limit, offset)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.GetSessionsResponse{
-			Success: false,
-			Message: "获取会话列表失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取会话列表失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, models.GetSessionsResponse{
-		Success: true,
-		Message: "获取会话列表成功",
-		Data:    sessions,
-		Total:   int(total),
-	})
+	response := gin.H{
+		"data":  sessions,
+		"total": int(total),
+	}
+	utils.Success(c, response, "获取会话列表成功")
 }
 
 // GetActiveSession 获取活跃会话（1小时内有对话的会话）
 func (h *ChatHandler) GetActiveSession(c *gin.Context) {
 	userID := c.Query("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
@@ -622,19 +604,11 @@ func (h *ChatHandler) GetActiveSession(c *gin.Context) {
 	session, err := h.chatService.GetLatestActiveSession(userID)
 	if err != nil {
 		// 如果没有活跃会话，返回空数据
-		c.JSON(http.StatusOK, gin.H{
-			"success": true,
-			"message": "没有活跃会话",
-			"data":    nil,
-		})
+		utils.Success(c, nil, "没有活跃会话")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "获取活跃会话成功",
-		"data":    session,
-	})
+	utils.Success(c, session, "获取活跃会话成功")
 }
 
 // GetMessages 获取消息列表
@@ -643,10 +617,7 @@ func (h *ChatHandler) GetMessages(c *gin.Context) {
 	userID := c.Query("user_id")
 
 	if sessionID == "" || userID == "" {
-		c.JSON(http.StatusBadRequest, models.GetMessagesResponse{
-			Success: false,
-			Message: "会话ID和用户ID不能为空",
-		})
+		utils.BadRequest(c, "会话ID和用户ID不能为空")
 		return
 	}
 
@@ -655,19 +626,15 @@ func (h *ChatHandler) GetMessages(c *gin.Context) {
 	offset := 0
 	messages, total, err := h.chatService.GetMessagesBySession(sessionID, userID, limit, offset)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.GetMessagesResponse{
-			Success: false,
-			Message: "获取消息列表失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取消息列表失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, models.GetMessagesResponse{
-		Success: true,
-		Message: "获取消息列表成功",
-		Data:    messages,
-		Total:   int(total),
-	})
+	response := gin.H{
+		"data":  messages,
+		"total": int(total),
+	}
+	utils.Success(c, response, "获取消息列表成功")
 }
 
 // DeleteSessionRequest 删除会话请求
@@ -680,25 +647,16 @@ type DeleteSessionRequest struct {
 func (h *ChatHandler) DeleteSession(c *gin.Context) {
 	var req DeleteSessionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	if err := h.chatService.DeleteSession(req.SessionID, req.UserID); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "删除会话失败: " + err.Error(),
-		})
+		utils.InternalError(c, "删除会话失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "会话删除成功",
-	})
+	utils.Success(c, nil, "会话删除成功")
 }
 
 // convertExtractedInfoToMap 将提取的信息转换为map格式

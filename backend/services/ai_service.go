@@ -18,12 +18,26 @@ import (
 // AIService AI服务
 type AIService struct {
 	config *config.AIConfig
+	client *http.Client // 添加HTTP客户端
 }
 
 // NewAIService 创建AI服务
 func NewAIService(cfg *config.AIConfig) *AIService {
+	// 创建优化的HTTP客户端
+	client := &http.Client{
+		Timeout: 60 * time.Second, // 设置超时时间
+		Transport: &http.Transport{
+			MaxIdleConns:        100,              // 最大空闲连接数
+			MaxIdleConnsPerHost: 10,               // 每个主机的最大空闲连接数
+			IdleConnTimeout:     90 * time.Second, // 空闲连接超时时间
+			TLSHandshakeTimeout: 10 * time.Second, // TLS握手超时
+			DisableCompression:  false,            // 启用压缩
+		},
+	}
+
 	return &AIService{
 		config: cfg,
+		client: client,
 	}
 }
 
@@ -215,8 +229,7 @@ func (s *AIService) GenerateResponse(userMessage string, context []string, media
 	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
 
 	// 发送请求
-	client := &http.Client{}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		log.Error = fmt.Sprintf("发送请求失败: %v", err)
 		log.Status = "error"
@@ -412,8 +425,7 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
 
 	// 发送请求
-	client := &http.Client{}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		log.Error = fmt.Sprintf("发送请求失败: %v", err)
 		log.Status = "error"
@@ -633,8 +645,7 @@ func (s *AIService) GenerateResponseWithUserContext(userMessage string, context 
 	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
 
 	// 发送请求
-	client := &http.Client{}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		log.Error = fmt.Sprintf("发送请求失败: %v", err)
 		log.Status = "error"
@@ -827,8 +838,7 @@ func (s *AIService) GenerateStreamResponse(userMessage string, context []string,
 	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
 
 	// 发送请求
-	client := &http.Client{}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		log.Error = fmt.Sprintf("发送请求失败: %v", err)
 		log.Status = "error"
@@ -910,63 +920,66 @@ func (s *AIService) GenerateStreamResponse(userMessage string, context []string,
 	return nil
 }
 
-// writeAILog 写入AI调用日志到文件
+// writeAILog 异步写入AI调用日志
 func (s *AIService) writeAILog(log *AICallLog) {
-	// 确保日志目录存在
-	logDir := "logs"
-	if err := os.MkdirAll(logDir, 0755); err != nil {
-		fmt.Printf("创建日志目录失败: %v\n", err)
-		return
-	}
+	// 异步写入日志，避免阻塞主流程
+	go func() {
+		// 确保日志目录存在
+		logDir := "logs"
+		if err := os.MkdirAll(logDir, 0755); err != nil {
+			fmt.Printf("创建日志目录失败: %v\n", err)
+			return
+		}
 
-	// 生成日志文件名（按日期）
-	logFile := fmt.Sprintf("%s/ai_calls_%s.log", logDir, time.Now().Format("2006-01-02"))
+		// 生成日志文件名（按日期）
+		logFile := fmt.Sprintf("%s/ai_calls_%s.log", logDir, time.Now().Format("2006-01-02"))
 
-	// 创建简化的日志记录，不包含具体的请求和响应内容
-	simpleLog := map[string]interface{}{
-		"timestamp":    log.Timestamp.Format("2006-01-02 15:04:05"),
-		"request_id":   log.RequestID,
-		"user_id":      log.UserID,
-		"service_type": log.ServiceType,
-		"status":       log.Status,
-		"duration_ms":  log.Duration,
-		"error":        log.Error,
-		"request_info": map[string]interface{}{
-			"has_media":   log.Request["has_media"],
-			"model":       log.Request["model"],
-			"max_tokens":  log.Request["max_tokens"],
-			"temperature": log.Request["temperature"],
-			"context_len": len(log.Request["context"].([]string)),
-		},
-		"response_info": map[string]interface{}{
-			"response_length": len(log.Response),
-			"has_response":    log.Response != "",
-		},
-	}
+		// 创建简化的日志记录，不包含具体的请求和响应内容
+		simpleLog := map[string]interface{}{
+			"timestamp":    log.Timestamp.Format("2006-01-02 15:04:05"),
+			"request_id":   log.RequestID,
+			"user_id":      log.UserID,
+			"service_type": log.ServiceType,
+			"status":       log.Status,
+			"duration_ms":  log.Duration,
+			"error":        log.Error,
+			"request_info": map[string]interface{}{
+				"has_media":   log.Request["has_media"],
+				"model":       log.Request["model"],
+				"max_tokens":  log.Request["max_tokens"],
+				"temperature": log.Request["temperature"],
+				"context_len": len(log.Request["context"].([]string)),
+			},
+			"response_info": map[string]interface{}{
+				"response_length": len(log.Response),
+				"has_response":    log.Response != "",
+			},
+		}
 
-	// 序列化简化日志
-	logData, err := json.MarshalIndent(simpleLog, "", "  ")
-	if err != nil {
-		fmt.Printf("序列化日志失败: %v\n", err)
-		return
-	}
+		// 序列化简化日志
+		logData, err := json.MarshalIndent(simpleLog, "", "  ")
+		if err != nil {
+			fmt.Printf("序列化日志失败: %v\n", err)
+			return
+		}
 
-	// 写入文件
-	file, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		fmt.Printf("打开日志文件失败: %v\n", err)
-		return
-	}
-	defer file.Close()
+		// 写入文件
+		file, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if err != nil {
+			fmt.Printf("打开日志文件失败: %v\n", err)
+			return
+		}
+		defer file.Close()
 
-	// 写入日志条目
-	logEntry := fmt.Sprintf("=== AI调用日志 ===\n%s\n\n", string(logData))
+		// 写入日志条目
+		logEntry := fmt.Sprintf("=== AI调用日志 ===\n%s\n\n", string(logData))
 
-	if _, err := file.WriteString(logEntry); err != nil {
-		fmt.Printf("写入日志失败: %v\n", err)
-	}
+		if _, err := file.WriteString(logEntry); err != nil {
+			fmt.Printf("写入日志失败: %v\n", err)
+		}
+	}()
 
-	// 在控制台只显示简要信息
+	// 在控制台只显示简要信息（同步，避免日志丢失）
 	if log.Status == "success" {
 		fmt.Printf("✅ AI调用成功 - 请求ID: %s, 服务类型: %s, 耗时: %dms\n",
 			log.RequestID, log.ServiceType, log.Duration)

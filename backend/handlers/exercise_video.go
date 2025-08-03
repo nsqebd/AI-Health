@@ -3,6 +3,7 @@ package handlers
 import (
 	"myai-backend/models"
 	"myai-backend/services"
+	"myai-backend/utils"
 	"net/http"
 	"strconv"
 
@@ -25,67 +26,46 @@ func NewExerciseVideoHandler(videoService *services.ExerciseVideoService) *Exerc
 func (h *ExerciseVideoHandler) UploadVideo(c *gin.Context) {
 	var req models.CreateExerciseVideoRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	// 直接使用请求体中的用户ID
 	if req.UserID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
 	video, err := h.videoService.CreateVideo(&req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "上传视频失败: " + err.Error(),
-		})
+		utils.InternalError(c, "上传视频失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "视频上传成功",
-		"data": gin.H{
-			"video_id": video.ID,
-		},
-	})
+	response := gin.H{
+		"video_id": video.ID,
+	}
+	utils.Success(c, response, "视频上传成功")
 }
 
 // GetVideo 获取视频详情
 func (h *ExerciseVideoHandler) GetVideo(c *gin.Context) {
 	videoID := c.Param("id")
 	if videoID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "视频ID不能为空",
-		})
+		utils.BadRequest(c, "视频ID不能为空")
 		return
 	}
 
 	video, err := h.videoService.GetVideoByID(videoID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"success": false,
-			"message": "视频不存在: " + err.Error(),
-		})
+		utils.Error(c, http.StatusNotFound, "视频不存在: "+err.Error())
 		return
 	}
 
 	// 检查用户权限
 	userID := c.GetString("user_id")
 	if userID != video.UserID {
-		c.JSON(http.StatusForbidden, gin.H{
-			"success": false,
-			"message": "无权访问此视频",
-		})
+		utils.Error(c, http.StatusForbidden, "无权访问此视频")
 		return
 	}
 
@@ -98,26 +78,19 @@ func (h *ExerciseVideoHandler) GetVideo(c *gin.Context) {
 		FileSize:       video.FileSize,
 		AnalysisResult: video.AnalysisResult,
 		Score:          video.Score,
-		SearchCount:    video.SearchCount,
 		Status:         video.Status,
 		CreatedAt:      video.CreatedAt,
 		UpdatedAt:      video.UpdatedAt,
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data":    response,
-	})
+	utils.Success(c, response, "获取视频详情成功")
 }
 
-// GetVideos 获取用户视频列表
+// GetVideos 获取视频列表
 func (h *ExerciseVideoHandler) GetVideos(c *gin.Context) {
 	userID := c.Query("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
@@ -137,10 +110,7 @@ func (h *ExerciseVideoHandler) GetVideos(c *gin.Context) {
 
 	videos, total, err := h.videoService.GetVideosByUserID(userID, limit, offset)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取视频列表失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取视频列表失败: "+err.Error())
 		return
 	}
 
@@ -164,84 +134,58 @@ func (h *ExerciseVideoHandler) GetVideos(c *gin.Context) {
 		responseVideos = append(responseVideos, responseVideo)
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data": models.ExerciseVideoListResponse{
-			Videos: responseVideos,
-			Total:  total,
-		},
-	})
+	response := models.ExerciseVideoListResponse{
+		Videos: responseVideos,
+		Total:  total,
+	}
+	utils.Success(c, response, "获取视频列表成功")
 }
 
 // UpdateVideo 更新视频信息
 func (h *ExerciseVideoHandler) UpdateVideo(c *gin.Context) {
 	videoID := c.Param("id")
 	if videoID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "视频ID不能为空",
-		})
+		utils.BadRequest(c, "视频ID不能为空")
 		return
 	}
 
 	var req models.UpdateExerciseVideoRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	err := h.videoService.UpdateVideo(videoID, &req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "更新视频失败: " + err.Error(),
-		})
+		utils.InternalError(c, "更新视频失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "视频更新成功",
-	})
+	utils.Success(c, nil, "视频更新成功")
 }
 
 // DeleteVideo 删除视频
 func (h *ExerciseVideoHandler) DeleteVideo(c *gin.Context) {
 	videoID := c.Param("id")
 	if videoID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "视频ID不能为空",
-		})
+		utils.BadRequest(c, "视频ID不能为空")
 		return
 	}
 
 	err := h.videoService.DeleteVideo(videoID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "删除视频失败: " + err.Error(),
-		})
+		utils.InternalError(c, "删除视频失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "视频删除成功",
-	})
+	utils.Success(c, nil, "视频删除成功")
 }
 
-// GetPopularActions 获取常用运动类型
+// GetPopularActions 获取热门动作类型
 func (h *ExerciseVideoHandler) GetPopularActions(c *gin.Context) {
 	userID := c.Query("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
@@ -253,41 +197,26 @@ func (h *ExerciseVideoHandler) GetPopularActions(c *gin.Context) {
 
 	actions, err := h.videoService.GetPopularActions(userID, limit)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取常用运动类型失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取热门动作失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data":    actions,
-	})
+	utils.Success(c, actions, "获取热门动作成功")
 }
 
 // GetVideoStats 获取视频统计信息
 func (h *ExerciseVideoHandler) GetVideoStats(c *gin.Context) {
 	userID := c.Query("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
 	stats, err := h.videoService.GetVideoStats(userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取统计信息失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取视频统计失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data":    stats,
-	})
+	utils.Success(c, stats, "获取视频统计成功")
 }

@@ -53,6 +53,8 @@ func main() {
 
 	// 添加中间件
 	r.Use(middleware.CORSMiddleware())
+	r.Use(middleware.RequestLogger())
+	r.Use(middleware.PerformanceMonitor())
 
 	// 设置路由，传入服务实例
 	routes.SetupRoutes(r, dbService.DB, aiService, userService, analysisService, chatService, healthProfileService, imageService)

@@ -5,6 +5,7 @@ import (
 
 	"myai-backend/models"
 	"myai-backend/services"
+	"myai-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -48,10 +49,7 @@ type RegisterResponse struct {
 func (h *UserHandler) Register(c *gin.Context) {
 	var req RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -59,20 +57,17 @@ func (h *UserHandler) Register(c *gin.Context) {
 	existingUser, err := h.userService.GetUserByOpenID(req.OpenID)
 	if err == nil && existingUser != nil {
 		// 用户已存在，返回用户信息
-		c.JSON(http.StatusOK, gin.H{
-			"success": true,
-			"message": "用户已存在",
-			"data": RegisterResponse{
-				UserID:   existingUser.ID,
-				OpenID:   existingUser.OpenID,
-				Nickname: existingUser.Nickname,
-				Avatar:   existingUser.Avatar,
-				Gender:   existingUser.Gender,
-				Age:      existingUser.Age,
-				Height:   existingUser.Height,
-				Weight:   existingUser.Weight,
-			},
-		})
+		response := RegisterResponse{
+			UserID:   existingUser.ID,
+			OpenID:   existingUser.OpenID,
+			Nickname: existingUser.Nickname,
+			Avatar:   existingUser.Avatar,
+			Gender:   existingUser.Gender,
+			Age:      existingUser.Age,
+			Height:   existingUser.Height,
+			Weight:   existingUser.Weight,
+		}
+		utils.Success(c, response, "用户已存在")
 		return
 	}
 
@@ -88,27 +83,21 @@ func (h *UserHandler) Register(c *gin.Context) {
 	}
 
 	if err := h.userService.CreateUser(user); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "创建用户失败: " + err.Error(),
-		})
+		utils.InternalError(c, "创建用户失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "用户注册成功",
-		"data": RegisterResponse{
-			UserID:   user.ID,
-			OpenID:   user.OpenID,
-			Nickname: user.Nickname,
-			Avatar:   user.Avatar,
-			Gender:   user.Gender,
-			Age:      user.Age,
-			Height:   user.Height,
-			Weight:   user.Weight,
-		},
-	})
+	response := RegisterResponse{
+		UserID:   user.ID,
+		OpenID:   user.OpenID,
+		Nickname: user.Nickname,
+		Avatar:   user.Avatar,
+		Gender:   user.Gender,
+		Age:      user.Age,
+		Height:   user.Height,
+		Weight:   user.Weight,
+	}
+	utils.Success(c, response, "用户注册成功")
 }
 
 // GetUserRequest 获取用户请求
@@ -120,36 +109,27 @@ type GetUserRequest struct {
 func (h *UserHandler) GetUser(c *gin.Context) {
 	var req GetUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	user, err := h.userService.GetUserByID(req.UserID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"success": false,
-			"message": "用户不存在",
-		})
+		utils.Error(c, http.StatusNotFound, "用户不存在")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "获取用户信息成功",
-		"data": RegisterResponse{
-			UserID:   user.ID,
-			OpenID:   user.OpenID,
-			Nickname: user.Nickname,
-			Avatar:   user.Avatar,
-			Gender:   user.Gender,
-			Age:      user.Age,
-			Height:   user.Height,
-			Weight:   user.Weight,
-		},
-	})
+	response := RegisterResponse{
+		UserID:   user.ID,
+		OpenID:   user.OpenID,
+		Nickname: user.Nickname,
+		Avatar:   user.Avatar,
+		Gender:   user.Gender,
+		Age:      user.Age,
+		Height:   user.Height,
+		Weight:   user.Weight,
+	}
+	utils.Success(c, response, "获取用户信息成功")
 }
 
 // UpdateUserRequest 更新用户请求
@@ -167,19 +147,13 @@ type UpdateUserRequest struct {
 func (h *UserHandler) UpdateUser(c *gin.Context) {
 	var req UpdateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	user, err := h.userService.GetUserByID(req.UserID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"success": false,
-			"message": "用户不存在",
-		})
+		utils.Error(c, http.StatusNotFound, "用户不存在")
 		return
 	}
 
@@ -204,27 +178,21 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	if err := h.userService.UpdateUser(user); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "更新用户失败: " + err.Error(),
-		})
+		utils.InternalError(c, "更新用户失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "更新用户信息成功",
-		"data": RegisterResponse{
-			UserID:   user.ID,
-			OpenID:   user.OpenID,
-			Nickname: user.Nickname,
-			Avatar:   user.Avatar,
-			Gender:   user.Gender,
-			Age:      user.Age,
-			Height:   user.Height,
-			Weight:   user.Weight,
-		},
-	})
+	response := RegisterResponse{
+		UserID:   user.ID,
+		OpenID:   user.OpenID,
+		Nickname: user.Nickname,
+		Avatar:   user.Avatar,
+		Gender:   user.Gender,
+		Age:      user.Age,
+		Height:   user.Height,
+		Weight:   user.Weight,
+	}
+	utils.Success(c, response, "更新用户信息成功")
 }
 
 // UpdateNicknameRequest 更新昵称请求
@@ -237,19 +205,13 @@ type UpdateNicknameRequest struct {
 func (h *UserHandler) UpdateNickname(c *gin.Context) {
 	var req UpdateNicknameRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	user, err := h.userService.GetUserByID(req.UserID)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"success": false,
-			"message": "用户不存在",
-		})
+		utils.Error(c, http.StatusNotFound, "用户不存在")
 		return
 	}
 
@@ -257,19 +219,13 @@ func (h *UserHandler) UpdateNickname(c *gin.Context) {
 	user.Nickname = req.Nickname
 
 	if err := h.userService.UpdateUser(user); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "更新昵称失败: " + err.Error(),
-		})
+		utils.InternalError(c, "更新昵称失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "昵称更新成功",
-		"data": gin.H{
-			"user_id":  user.ID,
-			"nickname": user.Nickname,
-		},
-	})
+	response := gin.H{
+		"user_id":  user.ID,
+		"nickname": user.Nickname,
+	}
+	utils.Success(c, response, "昵称更新成功")
 }

@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
@@ -23,6 +22,7 @@ type AIServicesHandler struct {
 	userService       *services.UserService
 	dietRecordService *services.UserDietRecordService
 	jsonParser        *utils.JSONParser
+	promptTemplates   *utils.PromptTemplates
 }
 
 // NewAIServicesHandler 创建新的AI服务处理器
@@ -33,6 +33,7 @@ func NewAIServicesHandler(aiService *services.AIService, analysisService *servic
 		userService:       userService,
 		dietRecordService: dietRecordService,
 		jsonParser:        utils.NewJSONParser(),
+		promptTemplates:   utils.NewPromptTemplates(),
 	}
 }
 
@@ -57,14 +58,11 @@ func (h *AIServicesHandler) logAIError(serviceType, userID, prompt, aiResponse s
 	h.aiService.WriteErrorLog(log)
 }
 
-// AnalyzeDiet 饮食分析
+// AnalyzeDiet 饮食分析（优化版）
 func (h *AIServicesHandler) AnalyzeDiet(c *gin.Context) {
 	var req models.DietAnalysisRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.DietAnalysisResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -76,36 +74,28 @@ func (h *AIServicesHandler) AnalyzeDiet(c *gin.Context) {
 	if req.ImageData != "" {
 		imageData = req.ImageData
 	} else if req.ImageURL != "" {
-		// 如果有图片URL，可以在这里下载并转换为base64
-		// 暂时使用URL作为图片数据
 		imageData = req.ImageURL
 	}
 
 	// 调用AI服务
 	aiResponse, err := h.aiService.GenerateResponse(prompt, []string{}, imageData)
 	if err != nil {
-		// 记录AI调用失败日志
-		h.logAIError("diet_analysis", req.UserID, prompt, "", err)
-		c.JSON(http.StatusInternalServerError, models.DietAnalysisResponse{
-			Success: false,
-			Message: "AI分析失败: " + err.Error(),
-		})
+		// 异步记录AI调用失败日志
+		go h.logAIError("diet_analysis", req.UserID, prompt, "", err)
+		utils.InternalError(c, "AI分析失败: "+err.Error())
 		return
 	}
 
 	// 解析AI响应并生成结构化数据
 	analysisData := h.parseDietAnalysisResponse(aiResponse, req)
 	if analysisData == nil {
-		// 记录AI解析失败日志
-		h.logAIError("diet_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
-		c.JSON(http.StatusInternalServerError, models.DietAnalysisResponse{
-			Success: false,
-			Message: "AI分析结果解析失败，请重试",
-		})
+		// 异步记录AI解析失败日志
+		go h.logAIError("diet_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
+		utils.InternalError(c, "AI分析结果解析失败，请重试")
 		return
 	}
 
-	// 保存分析记录到数据库
+	// 立即返回响应
 	response := models.DietAnalysisResponse{
 		Success: true,
 		Message: "饮食分析完成",
@@ -114,36 +104,28 @@ func (h *AIServicesHandler) AnalyzeDiet(c *gin.Context) {
 
 	// 异步保存分析记录
 	go func() {
-		h.analysisService.SaveAnalysisRecord(req.UserID, "diet", req, response)
+		// 将请求和响应数据转换为JSON字符串
+		requestJSON, _ := json.Marshal(req)
+		responseJSON, _ := json.Marshal(analysisData)
 
-		// 如果是菜品分析模式，记录饮食记录
-		if req.AnalysisMode == "dishes" && analysisData != nil && len(analysisData.Recommendations) > 0 {
-			// 提取菜品名称
-			var dishes []string
-			for _, rec := range analysisData.Recommendations {
-				if rec.Name != "" {
-					dishes = append(dishes, rec.Name)
-				}
-			}
-
-			// 记录饮食记录
-			if len(dishes) > 0 {
-				h.dietRecordService.CreateDietRecord(req.UserID, req.MealType, dishes)
-			}
+		record := &models.AnalysisRecord{
+			UserID:       req.UserID,
+			Type:         "diet",
+			RequestData:  string(requestJSON),
+			ResponseData: string(responseJSON),
+			CreatedAt:    time.Now(),
 		}
+		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	c.JSON(http.StatusOK, response)
+	utils.Success(c, response, "饮食分析完成")
 }
 
 // AnalyzeTCM 中医分析
 func (h *AIServicesHandler) AnalyzeTCM(c *gin.Context) {
 	var req models.TCMAnalysisRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.TCMAnalysisResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -163,28 +145,22 @@ func (h *AIServicesHandler) AnalyzeTCM(c *gin.Context) {
 	// 调用AI服务
 	aiResponse, err := h.aiService.GenerateResponse(prompt, []string{}, imageData)
 	if err != nil {
-		// 记录AI调用失败日志
-		h.logAIError("tcm_analysis", req.UserID, prompt, "", err)
-		c.JSON(http.StatusInternalServerError, models.TCMAnalysisResponse{
-			Success: false,
-			Message: "AI分析失败: " + err.Error(),
-		})
+		// 异步记录AI调用失败日志
+		go h.logAIError("tcm_analysis", req.UserID, prompt, "", err)
+		utils.InternalError(c, "AI分析失败: "+err.Error())
 		return
 	}
 
 	// 解析AI响应并生成结构化数据
 	analysisData := h.parseTCMAnalysisResponse(aiResponse, req)
 	if analysisData == nil {
-		// 记录AI解析失败日志
-		h.logAIError("tcm_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
-		c.JSON(http.StatusInternalServerError, models.TCMAnalysisResponse{
-			Success: false,
-			Message: "AI分析结果解析失败，请重试",
-		})
+		// 异步记录AI解析失败日志
+		go h.logAIError("tcm_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
+		utils.InternalError(c, "AI分析结果解析失败，请重试")
 		return
 	}
 
-	// 保存分析记录到数据库
+	// 立即返回响应
 	response := models.TCMAnalysisResponse{
 		Success: true,
 		Message: "中医分析完成",
@@ -193,20 +169,28 @@ func (h *AIServicesHandler) AnalyzeTCM(c *gin.Context) {
 
 	// 异步保存分析记录
 	go func() {
-		h.analysisService.SaveAnalysisRecord(req.UserID, "tcm", req, response)
+		// 将请求和响应数据转换为JSON字符串
+		requestJSON, _ := json.Marshal(req)
+		responseJSON, _ := json.Marshal(analysisData)
+
+		record := &models.AnalysisRecord{
+			UserID:       req.UserID,
+			Type:         "tcm",
+			RequestData:  string(requestJSON),
+			ResponseData: string(responseJSON),
+			CreatedAt:    time.Now(),
+		}
+		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	c.JSON(http.StatusOK, response)
+	utils.Success(c, response, "中医分析完成")
 }
 
 // AnalyzeHealthProfile 健康档案分析
 func (h *AIServicesHandler) AnalyzeHealthProfile(c *gin.Context) {
 	var req models.HealthProfileAnalysisRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.HealthProfileAnalysisResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -216,28 +200,22 @@ func (h *AIServicesHandler) AnalyzeHealthProfile(c *gin.Context) {
 	// 调用AI服务
 	aiResponse, err := h.aiService.GenerateResponse(prompt, []string{}, "")
 	if err != nil {
-		// 记录AI调用失败日志
-		h.logAIError("health_profile_analysis", req.UserID, prompt, "", err)
-		c.JSON(http.StatusInternalServerError, models.HealthProfileAnalysisResponse{
-			Success: false,
-			Message: "AI分析失败: " + err.Error(),
-		})
+		// 异步记录AI调用失败日志
+		go h.logAIError("health_profile_analysis", req.UserID, prompt, "", err)
+		utils.InternalError(c, "AI分析失败: "+err.Error())
 		return
 	}
 
 	// 解析AI响应并生成结构化数据
 	analysisData := h.parseHealthProfileAnalysisResponse(aiResponse, req)
 	if analysisData == nil {
-		// 记录AI解析失败日志
-		h.logAIError("health_profile_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
-		c.JSON(http.StatusInternalServerError, models.HealthProfileAnalysisResponse{
-			Success: false,
-			Message: "AI分析结果解析失败，请重试",
-		})
+		// 异步记录AI解析失败日志
+		go h.logAIError("health_profile_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
+		utils.InternalError(c, "AI分析结果解析失败，请重试")
 		return
 	}
 
-	// 保存分析记录到数据库
+	// 立即返回响应
 	response := models.HealthProfileAnalysisResponse{
 		Success: true,
 		Message: "健康档案分析完成",
@@ -246,13 +224,24 @@ func (h *AIServicesHandler) AnalyzeHealthProfile(c *gin.Context) {
 
 	// 异步保存分析记录
 	go func() {
-		h.analysisService.SaveAnalysisRecord(req.UserID, "health_profile", req, response)
+		// 将请求和响应数据转换为JSON字符串
+		requestJSON, _ := json.Marshal(req)
+		responseJSON, _ := json.Marshal(analysisData)
+
+		record := &models.AnalysisRecord{
+			UserID:       req.UserID,
+			Type:         "health_profile",
+			RequestData:  string(requestJSON),
+			ResponseData: string(responseJSON),
+			CreatedAt:    time.Now(),
+		}
+		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	c.JSON(http.StatusOK, response)
+	utils.Success(c, response, "健康档案分析完成")
 }
 
-// buildDietAnalysisPrompt 构建饮食分析提示词（改进版）
+// buildDietAnalysisPrompt 构建饮食分析提示词
 func (h *AIServicesHandler) buildDietAnalysisPrompt(req models.DietAnalysisRequest) string {
 	prompt := "你是一个专业的营养师和健康饮食专家。请根据以下信息提供饮食分析和建议：\n\n"
 
@@ -308,111 +297,18 @@ func (h *AIServicesHandler) buildDietAnalysisPrompt(req models.DietAnalysisReque
 		prompt += "过敏信息：" + req.Allergies + "\n"
 	}
 
+	// 根据分析模式添加相应的提示词模板
 	switch req.AnalysisMode {
 	case "menu":
-		prompt += `请提供以下分析（菜单分析模式）：
-1. 推荐3道健康菜品，包含菜品名称、类型、推荐理由、卡路里、健康评分
-2. 营养分析：总卡路里、蛋白质、碳水化合物、脂肪、膳食纤维
-3. 健康评分（0-100分）
-4. 3条健康饮食建议
-
-	**严格要求：你必须只返回纯JSON数据，不能有任何偏差！具体要求：
-	1. 只返回JSON，不能有任何解释文字
-	2. 不能使用markdown代码块
-	3. 不能使用中文标点符号（，：""等）
-	4. 数字后不能有单位（如45g改为45）
-	5. nutrition字段必须包含fiber字段，不能遗漏
-	6. fiber字段表示膳食纤维，单位为克，不能省略
-	7. 字符串值不能是嵌套JSON格式
-	8. 必须使用英文双引号和逗号
-	9. 不能有任何注释或说明
-	10. tips数组每个元素不超过20个字
-	11. 绝对禁止重复文本和冗长描述
-	12. 严格按照以下格式：
-
-	**警告：如果返回markdown代码块将被直接拒绝！**
-	
-	正确格式：**
-
-	{
-  "recommendations": [
-    {
-      "id": 1,
-      "name": "菜品名称",
-      "type": "荤菜/素菜/汤类/主食",
-      "reason": "推荐理由",
-      "calories": 200,
-      "health_score": 85,
-      "ingredients": ["食材1", "食材2"]
-    }
-  ],
-  "nutrition": {
-    "total_calories": 800,
-    "protein": 45,
-    "carbs": 60,
-    "fat": 25,
-    "fiber": 12
-  },
-  "health_score": 85,
-  "tips": ["建议1", "建议2", "建议3"]
-}`
+		prompt += h.promptTemplates.DietAnalysisMenuPrompt()
 	case "dishes":
-		prompt += `请提供以下分析（菜品分析模式）：
-1. 分析每道菜的营养信息：热量、蛋白质、碳水化合物、脂肪
-2. 为每道菜计算推荐指数（0-100分），考虑用户健康情况和用餐类型
-3. 提供每道菜的推荐理由
-4. 基于当前用餐情况，推荐下一餐的菜系搭配
-5. 3条健康饮食建议
-
-	**严格要求：你必须只返回纯JSON数据，不能有任何偏差！具体要求：
-	1. 只返回JSON，不能有任何解释文字
-	2. 不能使用markdown代码块
-	3. 不能使用中文标点符号（，：""等）
-	4. 数字后不能有单位（如45g改为45）
-	5. nutrition字段必须包含fiber字段，不能遗漏
-	6. fiber字段表示膳食纤维，单位为克，不能省略
-	7. 字符串值不能是嵌套JSON格式
-	8. 必须使用英文双引号和逗号
-	9. 不能有任何注释或说明
-	10. tips数组每个元素不超过20个字
-	11. 绝对禁止重复文本和冗长描述
-	12. 严格按照以下格式：
-
-	**警告：如果返回markdown代码块将被直接拒绝！**
-	
-	正确格式：**
-
-	{
-  "dish_analysis": [
-    {
-      "id": 1,
-      "name": "菜品名称",
-      "calories": 200,
-      "protein": 15,
-      "carbs": 20,
-      "fat": 8,
-      "recommendation_score": 85,
-      "recommendation_level": "excellent",
-      "recommendation_reason": "富含蛋白质 适合增肌"
-    }
-  ],
-  "next_meal_recommendation": "下一餐推荐：建议选择清淡的蔬菜类菜品，补充膳食纤维",
-  "nutrition": {
-    "total_calories": 800,
-    "protein": 45,
-    "carbs": 60,
-    "fat": 25,
-    "fiber": 12
-  },
-  "health_score": 85,
-  "tips": ["建议1", "建议2", "建议3"]
-}`
+		prompt += h.promptTemplates.DietAnalysisDishesPrompt()
 	}
 
 	return prompt
 }
 
-// buildTCMAnalysisPrompt 构建中医分析提示词（改进版）
+// buildTCMAnalysisPrompt 构建中医分析提示词
 func (h *AIServicesHandler) buildTCMAnalysisPrompt(req models.TCMAnalysisRequest) string {
 	prompt := "你是一个经验丰富的中医师，精通中医理论和体质辨识。请根据以下信息进行中医分析：\n\n"
 
@@ -436,51 +332,12 @@ func (h *AIServicesHandler) buildTCMAnalysisPrompt(req models.TCMAnalysisRequest
 		prompt += "性别：" + req.Gender + "\n"
 	}
 
-	prompt += `请提供以下详细分析：
-1. 体质类型和详细描述（包含体质特征、易患疾病、调理重点）
-2. 身体分析（基于图片和症状，包含具体表现、病因分析、调理方向）
-3. 推荐3-4种中药，包含名称、分类、性味、功效、用法、注意事项
-4. 3-4条具体健康建议（包含饮食、运动、作息等方面）
-5. 详细的生活方式建议（包含日常调理方法）
-
-**警告：如果返回任何markdown代码块或重复文本，将被直接拒绝！**
-**只能返回简洁的JSON，每个字段内容不超过100字！**
-**绝对禁止使用代码块标记！**
-**必须直接返回JSON对象，不能有任何包装！**
-**严格要求：**
-1. 只返回JSON，不能有解释文字
-2. 绝对不能使用markdown代码块标记
-3. 不能使用代码块符号
-4. 不能使用代码块标记
-5. 体质描述：不超过100字
-6. 身体分析：不超过100字
-7. 功效描述：不超过80字
-8. 用法描述：不超过80字
-
-**正确格式：**
-
-{
-  "constitution_type": "体质类型",
-  "constitution_desc": "体质描述",
-  "body_analysis": "身体分析",
-  "herb_recommendations": [
-    {
-      "name": "中药名称",
-      "category": "分类",
-      "properties": "性味",
-      "effects": "功效",
-      "usage": "用法",
-      "precautions": ["注意事项1", "注意事项2"]
-    }
-  ],
-  "health_tips": ["建议1", "建议2", "建议3"],
-  "lifestyle_advice": "生活方式建议"
-}`
+	prompt += h.promptTemplates.TCMAnalysisPrompt()
 
 	return prompt
 }
 
-// buildHealthProfileAnalysisPrompt 构建健康档案分析提示词（改进版）
+// buildHealthProfileAnalysisPrompt 构建健康档案分析提示词
 func (h *AIServicesHandler) buildHealthProfileAnalysisPrompt(req models.HealthProfileAnalysisRequest) string {
 	prompt := "你是一个专业的健康管理师和营养师。请根据以下健康档案信息提供全面的健康分析和建议：\n\n"
 
@@ -519,56 +376,7 @@ func (h *AIServicesHandler) buildHealthProfileAnalysisPrompt(req models.HealthPr
 		prompt += "过敏史：" + req.Allergies + "\n"
 	}
 
-	prompt += `请提供以下分析：
-1. 健康评分（0-100分）和等级描述
-2. BMI分析和理想体重建议
-3. 营养建议：每日卡路里、饮水量、营养素目标、推荐食物、避免食物
-4. 运动计划：频率、时长、推荐运动类型、运动建议、注意事项
-5. 生活方式建议（5-8条）
-6. 健康目标设定（3-5个）
-7. 风险因素识别（3-5个）
-8. 个性化建议（5-8条）
-
-**重要：请严格按照以下JSON格式返回，使用英文双引号，不要添加任何其他文本、解释、注释或说明。只返回JSON数据，不要包含markdown代码块标记。不要添加任何注释。不要包含代码块标记。不要包含任何额外的解释文本：**
-
-{
-  "health_score": 85,
-  "score_level": "良好",
-  "score_description": "描述",
-  "bmi_analysis": {
-    "bmi": 22.5,
-    "bmi_status": "正常",
-    "bmi_status_desc": "描述",
-    "ideal_weight": 65.0
-  },
-  "nutrition_advice": {
-    "daily_calories": 2000,
-    "daily_water": 2000,
-    "protein_target": 150,
-    "carbs_target": 250,
-    "fat_target": 67,
-    "recommended_foods": ["食物1", "食物2"],
-    "foods_to_avoid": ["食物1", "食物2"]
-  },
-  "exercise_plan": {
-    "weekly_frequency": "3-5次",
-    "daily_duration": "30-60分钟",
-    "recommended_types": ["运动1", "运动2"],
-    "exercise_tips": ["建议1", "建议2"],
-    "precautions": ["注意1", "注意2"]
-  },
-  "lifestyle_tips": ["建议1", "建议2"],
-  "health_goals": [
-    {
-      "goal": "目标1",
-      "description": "描述",
-      "timeline": "时间",
-      "priority": "优先级"
-    }
-  ],
-  "risk_factors": ["风险1", "风险2"],
-  "recommendations": ["建议1", "建议2"]
-}`
+	prompt += h.promptTemplates.HealthProfileAnalysisPrompt()
 
 	return prompt
 }
@@ -880,10 +688,7 @@ func (h *AIServicesHandler) parseHealthProfileAnalysisResponse(aiResponse string
 func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 	var req models.VideoAnalysisRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.VideoAnalysisResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -902,10 +707,7 @@ func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 
 	// 验证是否有媒体数据
 	if mediaData == "" {
-		c.JSON(http.StatusBadRequest, models.VideoAnalysisResponse{
-			Success: false,
-			Message: "请上传运动图片或视频进行分析",
-		})
+		utils.BadRequest(c, "请上传运动图片或视频进行分析")
 		return
 	}
 
@@ -923,38 +725,48 @@ func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 		aiResponse, err = h.aiService.GenerateResponse(prompt, []string{}, mediaData)
 	}
 	if err != nil {
-		// 记录AI调用失败日志
-		h.logAIError("video_analysis", req.UserID, prompt, "", err)
-		c.JSON(http.StatusInternalServerError, models.VideoAnalysisResponse{
-			Success: false,
-			Message: "AI分析失败: " + err.Error(),
-		})
+		// 异步记录AI调用失败日志
+		go h.logAIError("video_analysis", req.UserID, prompt, "", err)
+		utils.InternalError(c, "AI分析失败: "+err.Error())
 		return
 	}
 
 	// 解析AI响应并生成结构化数据
 	analysisData := h.parseVideoAnalysisResponse(aiResponse, req)
 	if analysisData == nil {
-		// 记录AI解析失败日志
-		h.logAIError("video_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
-		c.JSON(http.StatusInternalServerError, models.VideoAnalysisResponse{
-			Success: false,
-			Message: "AI分析结果解析失败，请重试",
-		})
+		// 异步记录AI解析失败日志
+		go h.logAIError("video_analysis", req.UserID, prompt, aiResponse, fmt.Errorf("AI分析结果解析失败"))
+		utils.InternalError(c, "AI分析结果解析失败，请重试")
 		return
 	}
 
-	// 返回分析结果
+	// 立即返回响应
 	response := models.VideoAnalysisResponse{
 		Success: true,
 		Message: "视频分析完成",
 		Data:    analysisData,
 	}
 
-	c.JSON(http.StatusOK, response)
+	// 异步保存分析记录
+	go func() {
+		// 将请求和响应数据转换为JSON字符串
+		requestJSON, _ := json.Marshal(req)
+		responseJSON, _ := json.Marshal(analysisData)
+
+		record := &models.AnalysisRecord{
+			UserID:       req.UserID,
+			Type:         "video",
+			RequestData:  string(requestJSON),
+			ResponseData: string(responseJSON),
+			CreatedAt:    time.Now(),
+		}
+		h.analysisService.CreateAnalysisRecord(record)
+	}()
+
+	utils.Success(c, response, "视频分析完成")
 }
 
-// buildVideoAnalysisPrompt 构建视频/图片分析提示词（改进版）
+// buildVideoAnalysisPrompt 构建视频/图片分析提示词
 func (h *AIServicesHandler) buildVideoAnalysisPrompt(req models.VideoAnalysisRequest) string {
 	prompt := "你是一个专业的运动教练和姿势分析专家。请根据以下信息分析运动视频或图片：\n\n"
 
@@ -977,61 +789,7 @@ func (h *AIServicesHandler) buildVideoAnalysisPrompt(req models.VideoAnalysisReq
 		prompt += "描述：" + req.Description + "\n"
 	}
 
-	prompt += `请提供以下分析：
-1. 首先识别并明确说明这是什么运动动作（如：平板支撑、深蹲、俯卧撑、引体向上、跑步、瑜伽等）
-2. 整体运动评分（0-100分）和等级
-3. 详细的姿势分析
-4. 具体的动作改进建议
-5. 安全注意事项
-6. 个性化的训练计划建议
-
-**严格要求：你必须只返回纯JSON数据，不能有任何偏差！具体要求：
-1. 只返回JSON，不能有任何解释文字
-2. 不能使用markdown代码块
-3. 不能使用中文标点符号（，：""等）
-4. 字符串值不能是嵌套JSON格式
-5. 必须使用英文双引号和逗号
-6. 不能有任何注释或说明
-7. 所有字符串字段内容不超过30个字
-8. 数组元素每个不超过20个字
-9. 绝对禁止重复文本和冗长描述
-10. 严格按照以下格式：
-
-**警告：如果返回markdown代码块将被直接拒绝！**
-**警告：不要使用任何代码块标记！**
-**警告：所有字符串必须简短，不超过30个字！**
-**警告：exercise_plan中不要包含过多细节！**
-**警告：movement_tips必须简短，每条不超过20字！**
-**警告：不要使用任何中文标点符号！**
-**警告：不要在字符串中使用"但"、"且"、"或"等连接词！**
-**警告：必须包含exercise_plan字段，不能遗漏！**
-
-正确格式：**
-
-{
-  "action_name": "平板支撑",
-  "overall_score": 85,
-  "score_level": "良好",
-  "analysis_result": "整体表现不错，但有几个地方需要改进",
-  "posture_analysis": [
-    {
-      "time_point": "起始姿势",
-      "posture_type": "起始姿势",
-      "score": 90,
-      "issues": ["手臂位置稍微偏高"],
-      "suggestions": ["建议手臂位置降低2-3厘米"]
-    }
-  ],
-  "movement_tips": ["保持呼吸均匀", "控制动作速度"],
-  "safety_warnings": ["注意保护关节", "避免负重过大"],
-  "exercise_plan": {
-    "duration": "20分钟",
-    "frequency": "每周3次",
-    "tips": ["循序渐进增加重量", "注意热身"],
-    "alternatives": ["哑铃卧推", "俯卧撑"],
-    "equipment": ["杠铃", "卧推凳"]
-  }
-}`
+	prompt += h.promptTemplates.VideoAnalysisPrompt()
 
 	// 如果是图片，添加特殊说明
 	if isImage {
@@ -1341,10 +1099,7 @@ func (h *AIServicesHandler) SaveAnalysisRecord(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -1364,18 +1119,11 @@ func (h *AIServicesHandler) SaveAnalysisRecord(c *gin.Context) {
 	// 保存到数据库
 	err := h.analysisService.CreateAnalysisRecord(record)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "保存分析记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "保存分析记录失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "分析记录保存成功",
-		"data":    record,
-	})
+	utils.Success(c, record, "分析记录保存成功")
 }
 
 // GetAnalysisRecords 获取用户的分析记录
@@ -1386,10 +1134,7 @@ func (h *AIServicesHandler) GetAnalysisRecords(c *gin.Context) {
 	offsetStr := c.DefaultQuery("offset", "0")
 
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
@@ -1415,80 +1160,51 @@ func (h *AIServicesHandler) GetAnalysisRecords(c *gin.Context) {
 	}
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取分析记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取分析记录失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "获取分析记录成功",
-		"data": gin.H{
-			"records": records,
-			"total":   total,
-			"limit":   limit,
-			"offset":  offset,
-		},
-	})
+	response := gin.H{
+		"records": records,
+		"total":   total,
+		"limit":   limit,
+		"offset":  offset,
+	}
+	utils.Success(c, response, "获取分析记录成功")
 }
 
 // DeleteAnalysisRecord 删除分析记录
 func (h *AIServicesHandler) DeleteAnalysisRecord(c *gin.Context) {
 	recordID := c.Param("id")
 	if recordID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "记录ID不能为空",
-		})
+		utils.BadRequest(c, "记录ID不能为空")
 		return
 	}
 
-	// 删除记录（先删数据库，再删缓存）
 	err := h.analysisService.DeleteAnalysisRecord(recordID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "删除分析记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "删除分析记录失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "分析记录删除成功",
-	})
+	utils.Success(c, nil, "分析记录删除成功")
 }
 
-// ClearUserAnalysisRecords 清除用户所有分析记录
+// ClearUserAnalysisRecords 清空用户分析记录
 func (h *AIServicesHandler) ClearUserAnalysisRecords(c *gin.Context) {
-	userID := c.Query("user_id")
+	userID := c.Param("user_id")
 	if userID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "用户ID不能为空",
-		})
+		utils.BadRequest(c, "用户ID不能为空")
 		return
 	}
 
-	// 删除用户所有分析记录
 	err := h.analysisService.DeleteUserAnalysisRecords(userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "清除分析记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "清空分析记录失败: "+err.Error())
 		return
 	}
 
-	// 清除用户缓存
-	h.analysisService.ClearUserCache(userID)
-
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "用户分析记录清除成功",
-	})
+	utils.Success(c, nil, "用户分析记录清空成功")
 }
 
 // parseDietRecommendations 解析饮食推荐数据
@@ -1615,20 +1331,14 @@ func (h *AIServicesHandler) parseHerbRecommendations(aiData map[string]interface
 func (h *AIServicesHandler) SmartRecommendation(c *gin.Context) {
 	var req models.SmartRecommendationRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.SmartRecommendationResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	// 获取用户最近三天的饮食记录
 	dietRecords, err := h.dietRecordService.GetRecentDietRecords(req.UserID, 3)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.SmartRecommendationResponse{
-			Success: false,
-			Message: "获取饮食记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取饮食记录失败: "+err.Error())
 		return
 	}
 
@@ -1638,28 +1348,22 @@ func (h *AIServicesHandler) SmartRecommendation(c *gin.Context) {
 	// 调用AI服务
 	aiResponse, err := h.aiService.GenerateResponse(prompt, []string{}, "")
 	if err != nil {
-		// 记录AI调用失败日志
-		h.logAIError("smart_recommendation", req.UserID, prompt, "", err)
-		c.JSON(http.StatusInternalServerError, models.SmartRecommendationResponse{
-			Success: false,
-			Message: "AI推荐失败: " + err.Error(),
-		})
+		// 异步记录AI调用失败日志
+		go h.logAIError("smart_recommendation", req.UserID, prompt, "", err)
+		utils.InternalError(c, "AI推荐失败: "+err.Error())
 		return
 	}
 
 	// 解析AI响应并生成结构化数据
 	recommendationData := h.parseSmartRecommendationResponse(aiResponse, req)
 	if recommendationData == nil {
-		// 记录AI解析失败日志
-		h.logAIError("smart_recommendation", req.UserID, prompt, aiResponse, fmt.Errorf("AI推荐结果解析失败"))
-		c.JSON(http.StatusInternalServerError, models.SmartRecommendationResponse{
-			Success: false,
-			Message: "AI推荐结果解析失败，请重试",
-		})
+		// 异步记录AI解析失败日志
+		go h.logAIError("smart_recommendation", req.UserID, prompt, aiResponse, fmt.Errorf("AI推荐结果解析失败"))
+		utils.InternalError(c, "AI推荐结果解析失败，请重试")
 		return
 	}
 
-	// 保存推荐记录到数据库
+	// 立即返回响应
 	response := models.SmartRecommendationResponse{
 		Success: true,
 		Message: "智能推荐完成",
@@ -1668,10 +1372,21 @@ func (h *AIServicesHandler) SmartRecommendation(c *gin.Context) {
 
 	// 异步保存分析记录
 	go func() {
-		h.analysisService.SaveAnalysisRecord(req.UserID, "smart_recommendation", req, response)
+		// 将请求和响应数据转换为JSON字符串
+		requestJSON, _ := json.Marshal(req)
+		responseJSON, _ := json.Marshal(recommendationData)
+
+		record := &models.AnalysisRecord{
+			UserID:       req.UserID,
+			Type:         "smart_recommendation",
+			RequestData:  string(requestJSON),
+			ResponseData: string(responseJSON),
+			CreatedAt:    time.Now(),
+		}
+		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	c.JSON(http.StatusOK, response)
+	utils.Success(c, response, "智能推荐完成")
 }
 
 // buildSmartRecommendationPrompt 构建智能推荐提示词
@@ -1740,40 +1455,7 @@ func (h *AIServicesHandler) buildSmartRecommendationPrompt(req models.SmartRecom
 		prompt += "\n用户暂无饮食记录，将提供通用健康推荐。\n"
 	}
 
-	prompt += `\n请根据以上信息，提供个性化的饮食推荐。要求：
-
-1. 推荐3-5道健康菜品，包含菜品名称、类型、推荐理由、卡路里、健康评分
-2. 营养分析：总卡路里、蛋白质、碳水化合物、脂肪、膳食纤维
-3. 健康评分（0-100分）
-4. 3-5条个性化健康建议
-
-**严格要求：你必须只返回纯JSON数据，不能有任何偏差！具体要求：
-1. 只返回JSON，不能有任何解释文字
-2. 绝对不能使用markdown代码块（不要用代码块包围）
-3. 不能有任何多余的空格或换行
-4. 必须严格按照以下JSON格式返回：
-
-{
-  "recommendations": [
-    {
-      "id": 1,
-      "name": "菜品名称",
-      "type": "菜品类型",
-      "reason": "推荐理由",
-      "calories": 卡路里数值,
-      "health_score": 健康评分
-    }
-  ],
-  "nutrition": {
-    "total_calories": 总卡路里,
-    "protein": 蛋白质,
-    "carbs": 碳水化合物,
-    "fat": 脂肪,
-    "fiber": 膳食纤维
-  },
-  "health_score": 整体健康评分,
-  "tips": ["建议1", "建议2", "建议3"]
-}`
+	prompt += h.promptTemplates.SmartRecommendationPrompt()
 
 	return prompt
 }

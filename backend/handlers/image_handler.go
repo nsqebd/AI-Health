@@ -1,11 +1,11 @@
 package handlers
 
 import (
-	"net/http"
 	"strconv"
 
 	"myai-backend/models"
 	"myai-backend/services"
+	"myai-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -35,44 +35,28 @@ func (h *ImageHandler) GetDailyRecommendations(c *gin.Context) {
 
 	dishes, err := h.imageService.GetDailyRecommendations(limit)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取每日推荐失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取每日推荐失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"data":    dishes,
-	})
+	utils.Success(c, dishes, "获取每日推荐成功")
 }
 
 // CreateDailyRecommendation 创建每日推荐菜品
 func (h *ImageHandler) CreateDailyRecommendation(c *gin.Context) {
 	var dish models.DailyRecommendation
 	if err := c.ShouldBindJSON(&dish); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	err := h.imageService.CreateDailyRecommendation(&dish)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "创建每日推荐菜品失败: " + err.Error(),
-		})
+		utils.InternalError(c, "创建每日推荐菜品失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "每日推荐菜品创建成功",
-		"data":    dish,
-	})
+	utils.Success(c, dish, "每日推荐菜品创建成功")
 }
 
 // UpdateDailyRecommendation 更新每日推荐菜品
@@ -80,37 +64,24 @@ func (h *ImageHandler) UpdateDailyRecommendation(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "无效的菜品ID",
-		})
+		utils.BadRequest(c, "无效的菜品ID")
 		return
 	}
 
 	var dish models.DailyRecommendation
 	if err := c.ShouldBindJSON(&dish); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	dish.ID = id
 	err = h.imageService.UpdateDailyRecommendation(&dish)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "更新每日推荐菜品失败: " + err.Error(),
-		})
+		utils.InternalError(c, "更新每日推荐菜品失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "每日推荐菜品更新成功",
-		"data":    dish,
-	})
+	utils.Success(c, dish, "每日推荐菜品更新成功")
 }
 
 // DeleteDailyRecommendation 删除每日推荐菜品
@@ -118,24 +89,15 @@ func (h *ImageHandler) DeleteDailyRecommendation(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "无效的菜品ID",
-		})
+		utils.BadRequest(c, "无效的菜品ID")
 		return
 	}
 
 	err = h.imageService.DeleteDailyRecommendation(id)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "删除每日推荐菜品失败: " + err.Error(),
-		})
+		utils.InternalError(c, "删除每日推荐菜品失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "每日推荐菜品删除成功",
-	})
+	utils.Success(c, nil, "每日推荐菜品删除成功")
 }

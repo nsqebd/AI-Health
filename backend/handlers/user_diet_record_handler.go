@@ -1,9 +1,8 @@
 package handlers
 
 import (
-	"net/http"
-
 	"myai-backend/services"
+	"myai-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -31,26 +30,17 @@ type CreateDietRecordRequest struct {
 func (h *UserDietRecordHandler) CreateDietRecord(c *gin.Context) {
 	var req CreateDietRecordRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	err := h.dietRecordService.CreateDietRecord(req.UserID, req.MealType, req.Dishes)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "创建饮食记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "创建饮食记录失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "饮食记录创建成功",
-	})
+	utils.Success(c, nil, "饮食记录创建成功")
 }
 
 // GetRecentDietRecordsRequest 获取最近饮食记录请求
@@ -63,25 +53,15 @@ type GetRecentDietRecordsRequest struct {
 func (h *UserDietRecordHandler) GetRecentDietRecords(c *gin.Context) {
 	var req GetRecentDietRecordsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"success": false,
-			"message": "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
 	records, err := h.dietRecordService.GetRecentDietRecords(req.UserID, req.Days)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"success": false,
-			"message": "获取饮食记录失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取饮食记录失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "获取饮食记录成功",
-		"data":    records,
-	})
+	utils.Success(c, records, "获取饮食记录成功")
 }

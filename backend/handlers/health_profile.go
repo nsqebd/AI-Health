@@ -2,10 +2,10 @@ package handlers
 
 import (
 	"fmt"
-	"net/http"
 
 	"myai-backend/models"
 	"myai-backend/services"
+	"myai-backend/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -28,10 +28,7 @@ func NewHealthProfileHandler(healthProfileService *services.HealthProfileService
 func (h *HealthProfileHandler) GetHealthProfile(c *gin.Context) {
 	var req models.GetHealthProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.HealthProfileResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -39,37 +36,23 @@ func (h *HealthProfileHandler) GetHealthProfile(c *gin.Context) {
 	profile, err := h.healthProfileService.GetHealthProfileByUserID(req.UserID)
 	if err != nil {
 		fmt.Printf("健康档案查询失败: %v\n", err)
-		c.JSON(http.StatusInternalServerError, models.HealthProfileResponse{
-			Success: false,
-			Message: "获取健康档案失败: " + err.Error(),
-		})
+		utils.InternalError(c, "获取健康档案失败: "+err.Error())
 		return
 	}
 
 	if profile == nil {
-		c.JSON(http.StatusOK, models.HealthProfileResponse{
-			Success: true,
-			Message: "健康档案不存在",
-			Data:    nil,
-		})
+		utils.Success(c, nil, "健康档案不存在")
 		return
 	}
 
-	c.JSON(http.StatusOK, models.HealthProfileResponse{
-		Success: true,
-		Message: "获取健康档案成功",
-		Data:    profile,
-	})
+	utils.Success(c, profile, "获取健康档案成功")
 }
 
 // UpdateHealthProfile 更新健康档案
 func (h *HealthProfileHandler) UpdateHealthProfile(c *gin.Context) {
 	var req models.UpdateHealthProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.HealthProfileResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
@@ -101,52 +84,31 @@ func (h *HealthProfileHandler) UpdateHealthProfile(c *gin.Context) {
 	}
 
 	// 更新健康档案
-	if err := h.healthProfileService.CreateOrUpdateHealthProfile(req.UserID, updates); err != nil {
-		c.JSON(http.StatusInternalServerError, models.HealthProfileResponse{
-			Success: false,
-			Message: "更新健康档案失败: " + err.Error(),
-		})
-		return
-	}
-
-	// 获取更新后的健康档案
-	profile, err := h.healthProfileService.GetHealthProfileByUserID(req.UserID)
+	err := h.healthProfileService.CreateOrUpdateHealthProfile(req.UserID, updates)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.HealthProfileResponse{
-			Success: false,
-			Message: "获取更新后的健康档案失败: " + err.Error(),
-		})
+		fmt.Printf("健康档案更新失败: %v\n", err)
+		utils.InternalError(c, "更新健康档案失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, models.HealthProfileResponse{
-		Success: true,
-		Message: "更新健康档案成功",
-		Data:    profile,
-	})
+	utils.Success(c, nil, "健康档案更新成功")
 }
 
 // DeleteHealthProfile 删除健康档案
 func (h *HealthProfileHandler) DeleteHealthProfile(c *gin.Context) {
 	var req models.GetHealthProfileRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, models.HealthProfileResponse{
-			Success: false,
-			Message: "请求参数错误: " + err.Error(),
-		})
+		utils.ValidationError(c, err)
 		return
 	}
 
-	if err := h.healthProfileService.DeleteHealthProfile(req.UserID); err != nil {
-		c.JSON(http.StatusInternalServerError, models.HealthProfileResponse{
-			Success: false,
-			Message: "删除健康档案失败: " + err.Error(),
-		})
+	// 删除健康档案
+	err := h.healthProfileService.DeleteHealthProfile(req.UserID)
+	if err != nil {
+		fmt.Printf("健康档案删除失败: %v\n", err)
+		utils.InternalError(c, "删除健康档案失败: "+err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, models.HealthProfileResponse{
-		Success: true,
-		Message: "删除健康档案成功",
-	})
+	utils.Success(c, nil, "健康档案删除成功")
 }

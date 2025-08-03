@@ -1,204 +1,237 @@
 # MyAI Backend
 
-这是一个基于Go语言的后端服务，集成了数据库和Redis缓存功能。
+基于Go语言和Gin框架的健康管理AI后端服务。
 
-## 功能特性
+## 项目结构
 
-- 🗄️ **数据库集成**: 使用MySQL数据库存储用户数据、分析记录、聊天会话等
-- 🔄 **Redis缓存**: 使用Redis进行数据缓存，提升性能
-- 🤖 **AI服务**: 集成通义千问API，提供智能健康分析
-- 💬 **聊天功能**: 支持多轮对话，会话管理
-- 📊 **分析记录**: 记录所有AI分析结果，支持历史查询
-
-## 技术栈
-
-- **框架**: Gin
-- **数据库**: MySQL + GORM
-- **缓存**: Redis
-- **AI服务**: 通义千问API
-- **环境配置**: godotenv
+```
+backend/
+├── cmd/server/              # 主程序入口
+│   └── main.go
+├── config/                  # 配置文件
+│   ├── ai.go               # AI服务配置
+│   ├── database.go         # 数据库配置
+│   └── redis.go            # Redis配置
+├── handlers/               # HTTP处理器
+│   ├── ai_services.go      # AI服务处理器
+│   ├── chat.go             # 聊天处理器
+│   ├── exercise_video.go   # 运动视频处理器
+│   ├── health_profile.go   # 健康档案处理器
+│   ├── health_tag_handler.go # 健康标签处理器
+│   ├── image_handler.go    # 图片处理器
+│   ├── usage_stats_handler.go # 使用统计处理器
+│   ├── user_diet_record_handler.go # 饮食记录处理器
+│   └── user.go             # 用户处理器
+├── middleware/             # 中间件
+│   ├── cors.go             # CORS中间件
+│   └── logger.go           # 日志中间件
+├── models/                 # 数据模型
+│   ├── ai_services.go      # AI服务相关模型
+│   ├── analysis_record.go  # 分析记录模型
+│   ├── chat.go             # 聊天相关模型
+│   ├── exercise_video.go   # 运动视频模型
+│   ├── health_profile.go   # 健康档案模型
+│   ├── usage_stats.go      # 使用统计模型
+│   ├── user_diet_record.go # 饮食记录模型
+│   └── user.go             # 用户模型
+├── routes/                 # 路由配置
+│   └── routes.go
+├── services/               # 业务服务层
+│   ├── ai.go               # AI服务
+│   ├── ai_logger.go        # AI日志服务
+│   ├── analysis_service.go # 分析服务
+│   ├── chat_service.go     # 聊天服务
+│   ├── database.go         # 数据库服务
+│   ├── exercise_video_service.go # 运动视频服务
+│   ├── health_profile_service.go # 健康档案服务
+│   ├── health_tag_service.go     # 健康标签服务
+│   ├── image_service.go    # 图片服务
+│   ├── info_extractor.go   # 信息提取服务
+│   ├── redis.go            # Redis服务
+│   ├── usage_stats_service.go    # 使用统计服务
+│   ├── user_diet_record_service.go # 饮食记录服务
+│   └── user_service.go     # 用户服务
+├── utils/                  # 工具函数
+│   ├── json_parser.go      # JSON解析工具
+│   ├── logger.go           # 日志工具
+│   ├── response.go         # 响应工具
+│   ├── uuid.go             # UUID工具
+│   └── validator.go        # 验证工具
+├── scripts/                # 脚本文件
+│   ├── init_db.sql         # 数据库初始化脚本
+│   ├── start.sh            # 启动脚本
+│   └── restart.sh          # 重启脚本
+├── logs/                   # 日志文件
+├── go.mod                  # Go模块文件
+├── go.sum                  # Go依赖校验文件
+├── env.example             # 环境变量示例
+└── README.md               # 项目说明文档
+```
 
 ## 数据库表结构
 
 ### users - 用户表
-- `id`: 用户ID (主键)
-- `open_id`: 微信OpenID (唯一索引)
-- `nickname`: 昵称
-- `avatar`: 头像URL
-- `gender`: 性别
-- `age`: 年龄
-- `height`: 身高
-- `weight`: 体重
-- `created_at`: 创建时间
-- `updated_at`: 更新时间
+- `id` - 用户ID (主键)
+- `open_id` - 微信OpenID (唯一索引)
+- `nickname` - 昵称
+- `avatar` - 头像URL
+- `gender` - 性别
+- `age` - 年龄
+- `height` - 身高
+- `weight` - 体重
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
 ### analysis_records - 分析记录表
-- `id`: 记录ID (主键)
-- `user_id`: 用户ID (外键)
-- `type`: 分析类型 (diet/tcm/health_profile/video)
-- `request_data`: 请求数据 (JSON)
-- `response_data`: 响应数据 (JSON)
-- `status`: 状态
-- `created_at`: 创建时间
-- `updated_at`: 更新时间
+- `id` - 记录ID (主键)
+- `user_id` - 用户ID (外键)
+- `type` - 分析类型
+- `request_data` - 请求数据
+- `response_data` - 响应数据
+- `status` - 状态
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
 ### chat_sessions - 聊天会话表
-- `id`: 会话ID (主键)
-- `user_id`: 用户ID (外键)
-- `title`: 会话标题
-- `created_at`: 创建时间
-- `updated_at`: 更新时间
+- `id` - 会话ID (主键)
+- `user_id` - 用户ID (外键)
+- `title` - 会话标题
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
 ### chat_messages - 聊天消息表
-- `id`: 消息ID (主键)
-- `session_id`: 会话ID (外键)
-- `user_id`: 用户ID (外键)
-- `content`: 消息内容
-- `sender`: 发送者 (user/ai)
-- `type`: 消息类型 (text/image/voice)
-- `created_at`: 创建时间
-- `updated_at`: 更新时间
+- `id` - 消息ID (主键)
+- `session_id` - 会话ID (外键)
+- `user_id` - 用户ID (外键)
+- `content` - 消息内容
+- `sender` - 发送者
+- `type` - 消息类型
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
-## 环境配置
+### exercise_videos - 运动视频记录表
+- `id` - 视频ID (主键)
+- `user_id` - 用户ID (外键)
+- `video_data` - 视频数据
+- `video_name` - 视频名称
+- `action_type` - 运动类型
+- `duration` - 视频时长
+- `file_size` - 文件大小
+- `analysis_result` - AI分析结果
+- `score` - 运动评分
+- `search_count` - 搜索次数
+- `status` - 状态
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
-### 环境变量优先级
-1. 系统环境变量（最高优先级）
-2. `.env` 文件
-3. 默认值（最低优先级）
+### daily_recommendations - 每日推荐菜品表
+- `id` - 菜品ID (主键)
+- `name` - 菜品名称
+- `description` - 菜品描述
+- `calories` - 卡路里
+- `protein` - 蛋白质
+- `carbs` - 碳水化合物
+- `fat` - 脂肪
+- `health_score` - 健康评分
+- `image_data` - 图片数据
+- `category` - 菜品分类
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
 
-### 必需配置
-复制 `env.example` 文件为 `.env` 并配置以下必需的环境变量：
+### usage_stats - 使用统计表
+- `id` - 统计ID (主键)
+- `user_id` - 用户ID
+- `chat_count` - 聊天次数
+- `diet_analysis_count` - 饮食分析次数
+- `tcm_analysis_count` - 中医分析次数
+- `exercise_records` - 运动记录数
+- `last_chat_time` - 最后聊天时间
+- `chat_sessions` - 聊天会话
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
 
-```bash
-# 数据库配置（必需）
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=myai_db
-DB_CHARSET=utf8mb4
-
-# Redis配置（必需）
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
-REDIS_DB=0
-```
-
-### AI服务配置
-`DASHSCOPE_API_KEY` 可以从系统环境变量中读取，无需在 `.env` 文件中设置：
-
-```bash
-# 方式1：系统环境变量（推荐）
-export DASHSCOPE_API_KEY=your_dashscope_api_key
-
-# 方式2：.env文件（如果系统环境变量未设置）
-DASHSCOPE_API_KEY=your_dashscope_api_key
-```
-
-**优势：**
-- 🔒 **安全性更高**：敏感信息不存储在代码文件中
-- 🔄 **灵活性更好**：可以在不同环境中使用不同的配置
-- 🚀 **部署更简单**：生产环境直接使用系统环境变量
-
-### 可选配置
-```bash
-# AI服务可选配置
-QIANWEN_BASE_URL=https://dashscope.aliyuncs.com/api/v1
-QIANWEN_MODEL=qwen-turbo
-
-# 服务器配置（可选）
-PORT=8080
-GIN_MODE=debug
-```
-
-## 安装和运行
-
-### 1. 安装依赖
-
-```bash
-go mod tidy
-```
-
-### 2. 配置数据库
-
-确保MySQL服务已启动，并创建数据库：
-
-```sql
-CREATE DATABASE myai_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-### 3. 配置Redis
-
-确保Redis服务已启动。
-
-### 4. 测试配置（可选）
-
-```bash
-# 测试环境变量配置
-go run cmd/test_config/main.go
-```
-
-### 5. 运行服务
-
-```bash
-go run cmd/server/main.go
-```
-
-服务将在 `http://localhost:8080` 启动。
+### user_diet_records - 用户饮食记录表
+- `id` - 记录ID (主键)
+- `user_id` - 用户ID (外键)
+- `meal_type` - 餐次类型
+- `dishes` - 菜品信息
+- `created_at` - 创建时间
+- `updated_at` - 更新时间
+- `deleted_at` - 删除时间
 
 ## API接口
 
 ### 健康检查
 - `GET /api/v1/health` - 服务健康检查
 
+### 用户管理
+- `POST /api/v1/user/register` - 用户注册
+- `POST /api/v1/user/get` - 获取用户信息
+- `POST /api/v1/user/update` - 更新用户信息
+- `POST /api/v1/user/update-nickname` - 更新用户昵称
+
+### 饮食记录
+- `POST /api/v1/diet-records/create` - 创建饮食记录
+- `POST /api/v1/diet-records/recent` - 获取最近饮食记录
+
+### 健康档案
+- `POST /api/v1/health-profile/get` - 获取健康档案
+- `POST /api/v1/health-profile/update` - 更新健康档案
+- `DELETE /api/v1/health-profile/delete` - 删除健康档案
+
+### 健康标签
+- `POST /api/v1/health-tags/generate` - 生成健康标签
+- `POST /api/v1/health-tags/update` - 更新健康标签
+- `POST /api/v1/health-tags/get` - 获取健康标签
+
+### 使用统计
+- `GET /api/v1/usage-stats/get` - 获取使用统计
+- `POST /api/v1/usage-stats/update` - 更新使用统计
+- `POST /api/v1/usage-stats/increment-chat` - 增加聊天次数
+- `POST /api/v1/usage-stats/increment-diet` - 增加饮食分析次数
+- `POST /api/v1/usage-stats/increment-tcm` - 增加中医分析次数
+- `POST /api/v1/usage-stats/increment-exercise` - 增加运动记录数
+- `POST /api/v1/usage-stats/add-session` - 添加聊天会话
+- `POST /api/v1/usage-stats/sync` - 同步本地数据
+
 ### 聊天功能
 - `POST /api/v1/chat/sessions` - 创建聊天会话
 - `GET /api/v1/chat/sessions` - 获取会话列表
+- `GET /api/v1/chat/sessions/active` - 获取活跃会话
+- `DELETE /api/v1/chat/sessions` - 删除会话
 - `POST /api/v1/chat/messages` - 发送消息
+- `POST /api/v1/chat/messages/stream` - 流式发送消息
 - `GET /api/v1/chat/messages` - 获取消息列表
 
 ### AI分析服务
-- `POST /api/v1/ai/diet/analyze` - 饮食分析
-- `POST /api/v1/ai/tcm/analyze` - 中医分析
-- `POST /api/v1/ai/health-profile/analyze` - 健康档案分析
-- `POST /api/v1/ai/video/analyze` - 视频分析
+- `POST /api/v1/ai/analyze-diet` - 饮食分析
+- `POST /api/v1/ai/analyze-tcm` - 中医分析
+- `POST /api/v1/ai/analyze-health-profile` - 健康档案分析
+- `POST /api/v1/ai/analyze-video` - 视频分析
+- `POST /api/v1/ai/smart-recommendation` - 智能推荐
 
-## 缓存策略
+### 分析记录
+- `POST /api/v1/analysis/save` - 保存分析记录
+- `GET /api/v1/analysis/records` - 获取分析记录
+- `DELETE /api/v1/analysis/records/:id` - 删除分析记录
+- `DELETE /api/v1/analysis/records` - 清空用户分析记录
 
-### Redis缓存
-- **用户信息**: 缓存30分钟
-- **分析结果**: 缓存1小时
-- **会话列表**: 缓存15分钟
+### 运动视频
+- `POST /api/v1/videos/upload` - 上传视频
+- `GET /api/v1/videos/list` - 获取视频列表
+- `GET /api/v1/videos/:id` - 获取视频详情
+- `PUT /api/v1/videos/:id` - 更新视频
+- `DELETE /api/v1/videos/:id` - 删除视频
+- `GET /api/v1/videos/popular-actions` - 获取热门动作
+- `GET /api/v1/videos/stats` - 获取视频统计
 
-### 缓存键命名规范
-- 用户信息: `user:{user_id}`
-- 分析记录: `analysis:{user_id}:{type}`
-- 会话列表: `sessions:{user_id}`
-
-## 开发说明
-
-### 项目结构
-```
-backend/
-├── cmd/server/          # 主程序入口
-├── config/              # 配置文件
-├── handlers/            # HTTP处理器
-├── middleware/          # 中间件
-├── models/              # 数据模型
-├── routes/              # 路由配置
-└── services/            # 业务服务层
-```
-
-### 添加新功能
-1. 在 `models/` 中定义数据模型
-2. 在 `services/` 中实现业务逻辑
-3. 在 `handlers/` 中处理HTTP请求
-4. 在 `routes/` 中配置路由
-
-## 注意事项
-
-1. 确保数据库和Redis服务正常运行
-2. 配置正确的API密钥
-3. 生产环境建议使用环境变量而不是.env文件
-4. 定期备份数据库数据 
+### 每日推荐
+- `GET /api/v1/dishes/recommendations` - 获取每日推荐
+- `POST /api/v1/dishes/recommendations` - 创建每日推荐
+- `PUT /api/v1/dishes/recommendations/:id` - 更新每日推荐
+- `DELETE /api/v1/dishes/recommendations/:id` - 删除每日推荐 

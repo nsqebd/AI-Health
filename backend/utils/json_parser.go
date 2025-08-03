@@ -13,18 +13,24 @@ func NewJSONParser() *JSONParser {
 	return &JSONParser{}
 }
 
-// ExtractJSONFromResponse 从AI响应中提取并修复JSON
+// ExtractJSONFromResponse 从AI响应中提取并修复JSON（优化版）
 func (p *JSONParser) ExtractJSONFromResponse(response string) (string, error) {
-	// 1. 提取JSON内容（从markdown或直接内容中）
-	jsonStr := p.extractJSONContent(response)
+	// 1. 快速提取JSON内容
+	jsonStr := p.extractJSONContentFast(response)
 	if jsonStr == "" {
 		return "", fmt.Errorf("未找到JSON内容")
 	}
 
-	// 2. 直接进行全面修复
-	fixedJSON := p.comprehensiveFix(jsonStr)
+	// 2. 快速修复常见问题
+	fixedJSON := p.quickFix(jsonStr)
 
 	// 3. 验证修复后的JSON
+	if p.IsValidJSON(fixedJSON) {
+		return fixedJSON, nil
+	}
+
+	// 4. 如果快速修复失败，尝试全面修复
+	fixedJSON = p.comprehensiveFix(jsonStr)
 	if p.IsValidJSON(fixedJSON) {
 		return fixedJSON, nil
 	}
@@ -32,33 +38,14 @@ func (p *JSONParser) ExtractJSONFromResponse(response string) (string, error) {
 	return "", fmt.Errorf("JSON修复失败，最终结果仍然无效")
 }
 
-// extractJSONContent 提取JSON内容
-func (p *JSONParser) extractJSONContent(response string) string {
-	// 0. 预处理：如果响应过长，截断到合理长度
+// extractJSONContentFast 快速提取JSON内容
+func (p *JSONParser) extractJSONContentFast(response string) string {
+	// 预处理：如果响应过长，截断到合理长度
 	if len(response) > 10000 {
 		response = response[:10000]
 	}
 
-	// 1. 尝试从markdown代码块中提取
-	markdownPattern := "```json\\s*\\n(.*?)\\n```"
-	re := regexp.MustCompile("(?s)" + markdownPattern)
-	matches := re.FindStringSubmatch(response)
-	if len(matches) > 1 {
-		return strings.TrimSpace(matches[1])
-	}
-
-	// 2. 尝试从```代码块中提取
-	codeBlockPattern := "```\\s*\\n(.*?)\\n```"
-	re = regexp.MustCompile("(?s)" + codeBlockPattern)
-	matches = re.FindStringSubmatch(response)
-	if len(matches) > 1 {
-		content := strings.TrimSpace(matches[1])
-		if strings.HasPrefix(content, "{") || strings.HasPrefix(content, "[") {
-			return content
-		}
-	}
-
-	// 3. 直接查找JSON结构
+	// 1. 直接查找JSON结构（最常见的情况）
 	start := strings.Index(response, "{")
 	if start != -1 {
 		return p.extractBalancedBraces(response, start)
@@ -67,6 +54,25 @@ func (p *JSONParser) extractJSONContent(response string) string {
 	start = strings.Index(response, "[")
 	if start != -1 {
 		return p.extractBalancedBraces(response, start)
+	}
+
+	// 2. 尝试从markdown代码块中提取
+	markdownPattern := "```json\\s*\\n(.*?)\\n```"
+	re := regexp.MustCompile("(?s)" + markdownPattern)
+	matches := re.FindStringSubmatch(response)
+	if len(matches) > 1 {
+		return strings.TrimSpace(matches[1])
+	}
+
+	// 3. 尝试从```代码块中提取
+	codeBlockPattern := "```\\s*\\n(.*?)\\n```"
+	re = regexp.MustCompile("(?s)" + codeBlockPattern)
+	matches = re.FindStringSubmatch(response)
+	if len(matches) > 1 {
+		content := strings.TrimSpace(matches[1])
+		if strings.HasPrefix(content, "{") || strings.HasPrefix(content, "[") {
+			return content
+		}
 	}
 
 	return ""
@@ -141,6 +147,25 @@ func (p *JSONParser) comprehensiveFix(jsonStr string) string {
 
 	// 8. 修复JSON结构
 	jsonStr = p.fixJSONStructure(jsonStr)
+
+	return jsonStr
+}
+
+// quickFix 快速修复常见JSON问题
+func (p *JSONParser) quickFix(jsonStr string) string {
+	// 1. 基础清理
+	jsonStr = strings.TrimSpace(jsonStr)
+
+	// 2. 修复常见的中文标点符号
+	jsonStr = strings.ReplaceAll(jsonStr, "：", ":")
+	jsonStr = strings.ReplaceAll(jsonStr, "，", ",")
+	jsonStr = strings.ReplaceAll(jsonStr, "；", ";")
+
+	// 3. 修复缺少引号的键名
+	jsonStr = p.fixMissingQuotes(jsonStr)
+
+	// 4. 修复多余的逗号
+	jsonStr = p.fixExtraCommas(jsonStr)
 
 	return jsonStr
 }

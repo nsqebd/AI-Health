@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"myai-backend/models"
-	"myai-backend/utils"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -30,7 +30,7 @@ func (s *UserDietRecordService) CreateDietRecord(userID, mealType string, dishes
 	}
 
 	record := &models.UserDietRecord{
-		ID:       utils.GenerateUUID(),
+		ID:       uuid.New().String(),
 		UserID:   userID,
 		MealType: mealType,
 		Dishes:   string(dishesJSON),
