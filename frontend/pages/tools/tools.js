@@ -974,12 +974,14 @@ Page({
         'Content-Type': 'application/json'
       },
       success: (res) => {
+        console.log('AI分析响应:', res.data);
         this.setData({
           isAnalyzing: false
         });
 
         if (res.data.success) {
           const analysisData = res.data.data;
+          console.log('分析数据:', analysisData);
           
           // 创建分析结果对象，包含完整的分析数据
           const analysisResult = {
@@ -997,6 +999,8 @@ Page({
             timestamp: Date.now(),
             fromAPI: true
           };
+          
+          console.log('创建的分析结果:', analysisResult);
 
           this.setData({
             analysisResult: analysisResult
@@ -1015,8 +1019,20 @@ Page({
 
           // 跳转到结果页面
           setTimeout(() => {
+            const resultUrl = `/pages/tools-result/tools-result?result=${encodeURIComponent(JSON.stringify(analysisResult))}`;
+            console.log('跳转到结果页面:', resultUrl);
             wx.navigateTo({
-              url: `/pages/tools-result/tools-result?result=${encodeURIComponent(JSON.stringify(analysisResult))}`
+              url: resultUrl,
+              success: () => {
+                console.log('页面跳转成功');
+              },
+              fail: (error) => {
+                console.error('页面跳转失败:', error);
+                // 如果跳转失败，显示结果在当前页面
+                this.setData({
+                  analysisResult: analysisResult
+                });
+              }
             });
             // 清理分析结果，避免返回时显示
             this.setData({

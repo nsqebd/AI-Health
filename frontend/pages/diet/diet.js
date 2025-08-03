@@ -479,6 +479,7 @@ Page({
 
         if (res.data.success) {
           const analysisData = res.data.data;
+          console.log('后端返回的原始数据:', analysisData);
           
           // 创建分析结果对象
           const analysisResult = {
@@ -489,6 +490,8 @@ Page({
             dishAnalysis: analysisData.dish_analysis || [],
             nextMealRecommendation: analysisData.next_meal_recommendation || ''
           };
+          
+          console.log('创建的分析结果对象:', analysisResult);
 
           // 记录饮食分析
           usageStatsManager.recordDietAnalysis();

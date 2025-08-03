@@ -18,6 +18,8 @@ Page({
     if (options.result) {
       try {
         const result = JSON.parse(decodeURIComponent(options.result))
+        console.log('结果页面接收到的数据:', result);
+        console.log('营养信息:', result.nutrition);
         this.setData({
           analysisResult: result,
           analysisMode: options.mode || 'menu' // 从URL参数获取mode

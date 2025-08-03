@@ -7,7 +7,7 @@
           <image class="ai-avatar-image" src="{{aiAvatar}}" mode="aspectFill"></image>
         </view>
         <view class="ai-info">
-          <text class="ai-name">AI助手小智</text>
+          <text class="ai-name">AI助手小巧</text>
           <text class="ai-status-text">在线</text>
         </view>
       </view>
@@ -44,7 +44,7 @@
         <view class="welcome-card">
           <view class="welcome-header">
             <text class="welcome-icon">👋</text>
-            <text class="welcome-title">你好！我是AI健康助手小智</text>
+            <text class="welcome-title">你好！我是AI健康助手小巧</text>
           </view>
           <view class="welcome-content">
             <text class="welcome-text">我可以帮你：</text>
@@ -83,6 +83,9 @@
             <view class="message-bubble user-bubble">
               <text class="message-text" wx:if="{{item.type === 'text'}}">{{item.content}}</text>
               <image wx:if="{{item.type === 'image'}}" class="message-image" src="{{item.content}}" mode="aspectFit"></image>
+              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage">
+                <text class="copy-icon">📋</text>
+              </view>
             </view>
             <view class="message-time">{{item.timeStr}}</view>
           </view>
@@ -99,10 +102,13 @@
           </view>
           <view class="message-content">
             <view class="message-header">
-              <text class="message-sender">小智</text>
+              <text class="message-sender">小巧</text>
             </view>
             <view class="message-bubble ai-bubble">
               <text class="message-text">{{item.content}}</text>
+              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage">
+                <text class="copy-icon">📋</text>
+              </view>
             </view>
             <view class="message-time">{{item.timeStr}}</view>
           </view>

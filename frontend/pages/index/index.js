@@ -8,10 +8,10 @@ Page({
     
     // 虚拟人物相关
     characterAvatar: '/images/doctor.png',
-    aiGreeting: '嗨！我是小智～',
+    aiGreeting: '嗨！我是小巧～',
     greetingIndex: 0,
     greetings: [
-      '嗨！我是小智～',
+              '嗨！我是小巧～',
       '今天也要保持健康哦！😊',
       '有健康问题尽管问我～',
       '一起制定健康计划吧！',

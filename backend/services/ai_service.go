@@ -924,6 +924,12 @@ func (s *AIService) GenerateStreamResponse(userMessage string, context []string,
 func (s *AIService) writeAILog(log *AICallLog) {
 	// 异步写入日志，避免阻塞主流程
 	go func() {
+		// 添加panic恢复
+		defer func() {
+			if r := recover(); r != nil {
+				fmt.Printf("writeAILog panic recovered: %v\n", r)
+			}
+		}()
 		// 确保日志目录存在
 		logDir := "logs"
 		if err := os.MkdirAll(logDir, 0755); err != nil {
@@ -948,7 +954,12 @@ func (s *AIService) writeAILog(log *AICallLog) {
 				"model":       log.Request["model"],
 				"max_tokens":  log.Request["max_tokens"],
 				"temperature": log.Request["temperature"],
-				"context_len": len(log.Request["context"].([]string)),
+				"context_len": func() int {
+					if context, ok := log.Request["context"].([]string); ok {
+						return len(context)
+					}
+					return 0
+				}(),
 			},
 			"response_info": map[string]interface{}{
 				"response_length": len(log.Response),

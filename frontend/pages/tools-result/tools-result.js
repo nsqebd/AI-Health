@@ -13,10 +13,12 @@ Page({
   },
 
   onLoad(options) {
+    console.log('结果页面加载，参数:', options);
     // 从页面参数或全局数据获取分析结果
     if (options.result) {
       try {
         const result = JSON.parse(decodeURIComponent(options.result))
+        console.log('解析的分析结果:', result);
         this.setData({
           analysisResult: result
         })
@@ -29,6 +31,7 @@ Page({
     } else {
       // 从全局数据获取
       const globalResult = app.globalData.exerciseAnalysisResult
+      console.log('全局分析结果:', globalResult);
       if (globalResult) {
         this.setData({
           analysisResult: globalResult

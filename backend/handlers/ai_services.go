@@ -95,13 +95,6 @@ func (h *AIServicesHandler) AnalyzeDiet(c *gin.Context) {
 		return
 	}
 
-	// 立即返回响应
-	response := models.DietAnalysisResponse{
-		Success: true,
-		Message: "饮食分析完成",
-		Data:    analysisData,
-	}
-
 	// 异步保存分析记录
 	go func() {
 		// 将请求和响应数据转换为JSON字符串
@@ -118,7 +111,7 @@ func (h *AIServicesHandler) AnalyzeDiet(c *gin.Context) {
 		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	utils.Success(c, response, "饮食分析完成")
+	utils.Success(c, analysisData, "饮食分析完成")
 }
 
 // AnalyzeTCM 中医分析
@@ -160,13 +153,6 @@ func (h *AIServicesHandler) AnalyzeTCM(c *gin.Context) {
 		return
 	}
 
-	// 立即返回响应
-	response := models.TCMAnalysisResponse{
-		Success: true,
-		Message: "中医分析完成",
-		Data:    analysisData,
-	}
-
 	// 异步保存分析记录
 	go func() {
 		// 将请求和响应数据转换为JSON字符串
@@ -183,7 +169,7 @@ func (h *AIServicesHandler) AnalyzeTCM(c *gin.Context) {
 		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	utils.Success(c, response, "中医分析完成")
+	utils.Success(c, analysisData, "中医分析完成")
 }
 
 // AnalyzeHealthProfile 健康档案分析
@@ -215,13 +201,6 @@ func (h *AIServicesHandler) AnalyzeHealthProfile(c *gin.Context) {
 		return
 	}
 
-	// 立即返回响应
-	response := models.HealthProfileAnalysisResponse{
-		Success: true,
-		Message: "健康档案分析完成",
-		Data:    analysisData,
-	}
-
 	// 异步保存分析记录
 	go func() {
 		// 将请求和响应数据转换为JSON字符串
@@ -238,7 +217,7 @@ func (h *AIServicesHandler) AnalyzeHealthProfile(c *gin.Context) {
 		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	utils.Success(c, response, "健康档案分析完成")
+	utils.Success(c, analysisData, "健康档案分析完成")
 }
 
 // buildDietAnalysisPrompt 构建饮食分析提示词
@@ -405,6 +384,7 @@ func (h *AIServicesHandler) parseDietAnalysisResponse(aiResponse string, _ model
 	}
 
 	nutrition := h.parseNutritionInfo(aiData)
+	fmt.Printf("解析的营养信息: %+v\n", nutrition)
 	healthScore := getFloat(aiData, "health_score", 0)
 	if healthScore == 0 {
 		fmt.Printf("饮食分析：健康评分无效\n")
@@ -740,13 +720,6 @@ func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 		return
 	}
 
-	// 立即返回响应
-	response := models.VideoAnalysisResponse{
-		Success: true,
-		Message: "视频分析完成",
-		Data:    analysisData,
-	}
-
 	// 异步保存分析记录
 	go func() {
 		// 将请求和响应数据转换为JSON字符串
@@ -763,7 +736,7 @@ func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	utils.Success(c, response, "视频分析完成")
+	utils.Success(c, analysisData, "视频分析完成")
 }
 
 // buildVideoAnalysisPrompt 构建视频/图片分析提示词
@@ -1274,26 +1247,46 @@ func (h *AIServicesHandler) parseDietRecommendations(aiData map[string]interface
 // parseNutritionInfo 解析营养信息
 func (h *AIServicesHandler) parseNutritionInfo(aiData map[string]interface{}) models.NutritionInfo {
 	nutrition := models.NutritionInfo{}
+
+	// 尝试从nutrition字段获取数据
 	if nutritionData, ok := aiData["nutrition"].(map[string]interface{}); ok {
-		if totalCalories, ok := nutritionData["total_calories"].(float64); ok {
-			nutrition.TotalCalories = int(totalCalories)
-		}
-		if protein, ok := nutritionData["protein"].(float64); ok {
-			nutrition.Protein = int(protein)
-		}
-		if carbs, ok := nutritionData["carbs"].(float64); ok {
-			nutrition.Carbs = int(carbs)
-		}
-		if fat, ok := nutritionData["fat"].(float64); ok {
-			nutrition.Fat = int(fat)
-		}
+		nutrition.TotalCalories = int(getFloat(nutritionData, "total_calories", 0))
+		nutrition.Protein = int(getFloat(nutritionData, "protein", 0))
+		nutrition.Carbs = int(getFloat(nutritionData, "carbs", 0))
+		nutrition.Fat = int(getFloat(nutritionData, "fat", 0))
 		// 兼容fiber和fibers两种字段名
-		if fiber, ok := nutritionData["fiber"].(float64); ok {
+		if fiber := getFloat(nutritionData, "fiber", 0); fiber > 0 {
 			nutrition.Fiber = int(fiber)
-		} else if fibers, ok := nutritionData["fibers"].(float64); ok {
+		} else if fibers := getFloat(nutritionData, "fibers", 0); fibers > 0 {
+			nutrition.Fiber = int(fibers)
+		}
+	} else {
+		// 如果nutrition字段不存在，尝试从根级别获取营养数据
+		nutrition.TotalCalories = int(getFloat(aiData, "total_calories", 0))
+		nutrition.Protein = int(getFloat(aiData, "protein", 0))
+		nutrition.Carbs = int(getFloat(aiData, "carbs", 0))
+		nutrition.Fat = int(getFloat(aiData, "fat", 0))
+		if fiber := getFloat(aiData, "fiber", 0); fiber > 0 {
+			nutrition.Fiber = int(fiber)
+		} else if fibers := getFloat(aiData, "fibers", 0); fibers > 0 {
 			nutrition.Fiber = int(fibers)
 		}
 	}
+
+	// 如果所有营养数据都为0，尝试从推荐菜品中计算总营养
+	if nutrition.TotalCalories == 0 && nutrition.Protein == 0 && nutrition.Carbs == 0 && nutrition.Fat == 0 {
+		if recommendations, ok := aiData["recommendations"].([]interface{}); ok {
+			for _, rec := range recommendations {
+				if recMap, ok := rec.(map[string]interface{}); ok {
+					nutrition.TotalCalories += int(getFloat(recMap, "calories", 0))
+					nutrition.Protein += int(getFloat(recMap, "protein", 0))
+					nutrition.Carbs += int(getFloat(recMap, "carbs", 0))
+					nutrition.Fat += int(getFloat(recMap, "fat", 0))
+				}
+			}
+		}
+	}
+
 	return nutrition
 }
 
@@ -1363,13 +1356,6 @@ func (h *AIServicesHandler) SmartRecommendation(c *gin.Context) {
 		return
 	}
 
-	// 立即返回响应
-	response := models.SmartRecommendationResponse{
-		Success: true,
-		Message: "智能推荐完成",
-		Data:    recommendationData,
-	}
-
 	// 异步保存分析记录
 	go func() {
 		// 将请求和响应数据转换为JSON字符串
@@ -1386,7 +1372,7 @@ func (h *AIServicesHandler) SmartRecommendation(c *gin.Context) {
 		h.analysisService.CreateAnalysisRecord(record)
 	}()
 
-	utils.Success(c, response, "智能推荐完成")
+	utils.Success(c, recommendationData, "智能推荐完成")
 }
 
 // buildSmartRecommendationPrompt 构建智能推荐提示词

@@ -40,7 +40,7 @@
             <view class="dish-nutrition">
               <text class="nutrition-item">热量: {{item.calories}}大卡</text>
               <text class="nutrition-item">蛋白质: {{item.protein}}g</text>
-              <text class="nutrition-item">碳水化合物: {{item.carbs}}g</text>
+              <text class="nutrition-item">碳水: {{item.carbs}}g</text>
               <text class="nutrition-item">脂肪: {{item.fat}}g</text>
             </view>
           </view>
@@ -53,23 +53,23 @@
         <view class="nutrition-grid">
           <view class="nutrition-item">
             <text class="nutrition-label">总热量</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.total_calories}}大卡</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.total_calories || 0}}大卡</text>
           </view>
           <view class="nutrition-item">
             <text class="nutrition-label">蛋白质</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.protein}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.protein || 0}}g</text>
           </view>
           <view class="nutrition-item">
             <text class="nutrition-label">碳水化合物</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.carbs}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.carbs || 0}}g</text>
           </view>
           <view class="nutrition-item">
             <text class="nutrition-label">脂肪</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.fat}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fat || 0}}g</text>
           </view>
           <view class="nutrition-item" wx:if="{{analysisResult.nutrition.fiber}}">
             <text class="nutrition-label">膳食纤维</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.fiber}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fiber || 0}}g</text>
           </view>
         </view>
       </view>

@@ -15,6 +15,14 @@ import (
 )
 
 func main() {
+	// 设置全局panic恢复
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("程序发生panic: %v", r)
+			log.Println("程序将继续运行...")
+		}
+	}()
+
 	// 加载环境变量
 	if err := godotenv.Load(); err != nil {
 		log.Println("未找到.env文件，使用系统环境变量")
@@ -52,6 +60,7 @@ func main() {
 	r := gin.Default()
 
 	// 添加中间件
+	r.Use(middleware.Recovery()) // 添加panic恢复中间件
 	r.Use(middleware.CORSMiddleware())
 	r.Use(middleware.RequestLogger())
 	r.Use(middleware.PerformanceMonitor())

@@ -123,7 +123,7 @@ Component({
           // 新用户的引导式欢迎消息
           welcomeMessage = {
             type: 'text',
-            content: `👋 你好！我是AI健康助手小智，很高兴认识你！
+            content: `👋 你好！我是AI健康助手小巧，很高兴认识你！
 
 🎉 欢迎使用我们的智能健康管理小程序！我是你的专属健康顾问，可以为你提供全方位的健康服务。
 
@@ -970,7 +970,7 @@ Component({
 
 需要我为您制定详细的改善计划吗？`
       } else {
-        aiResponse = `🤖 您好！我是AI健康助手小智，很高兴为您服务！
+        aiResponse = `🤖 您好！我是AI健康助手小巧，很高兴为您服务！
 
 我可以帮您：
 • 📊 分析健康数据和趋势
@@ -1155,6 +1155,36 @@ Component({
           }
         }, 2000);
       }
+    },
+
+    // 复制消息内容
+    copyMessage(e) {
+      const content = e.currentTarget.dataset.content
+      if (!content) {
+        wx.showToast({
+          title: '没有可复制的内容',
+          icon: 'none'
+        })
+        return
+      }
+
+      // 复制到剪贴板
+      wx.setClipboardData({
+        data: content,
+        success: () => {
+          wx.showToast({
+            title: '已复制到剪贴板',
+            icon: 'success',
+            duration: 1500
+          })
+        },
+        fail: () => {
+          wx.showToast({
+            title: '复制失败',
+            icon: 'none'
+          })
+        }
+      })
     }
   }
 }) 
