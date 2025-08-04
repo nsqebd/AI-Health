@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"myai-backend/utils"
 	"net/http"
 	"regexp"
 	"strings"
@@ -73,34 +74,19 @@ func (ie *InfoExtractor) ExtractInfo(message string) *ExtractedInfo {
 
 // buildExtractionPrompt 构建信息提取的提示词
 func (ie *InfoExtractor) buildExtractionPrompt(message string) string {
-	return fmt.Sprintf(`请从以下用户消息中提取健康相关信息，并以JSON格式返回。如果某个信息不存在，请返回空字符串。
-
-需要提取的信息字段：
-- height: 身高（如：170cm）
-- weight: 体重（如：65kg）
-- age: 年龄（如：25）
-- gender: 性别（男/女）
-- exercise_frequency: 运动频率（很少运动/偶尔运动/每周2-3次/每周4-5次/每天运动/专业训练）
-- diet_preference: 饮食偏好（均衡饮食/清淡饮食/素食主义/低碳水饮食/高蛋白饮食/无糖饮食/无麸质饮食）
-- sleep_quality: 睡眠质量（睡眠质量很好/睡眠质量一般/经常失眠/睡眠时间不足/睡眠时间过长）
-- stress_level: 压力水平（压力很小/压力一般/压力较大/压力很大/经常焦虑）
-- smoking: 吸烟情况（不吸烟/偶尔吸烟/经常吸烟/已戒烟/被动吸烟）
-- drinking: 饮酒情况（不饮酒/偶尔饮酒/经常饮酒/已戒酒/社交饮酒）
-- work_type: 工作类型（久坐办公/体力劳动/户外工作/居家办公/轮班工作/自由职业）
-- health_goal: 健康目标（保持健康/减重瘦身/增重增肌/改善体质/预防疾病/提高免疫力）
-
-用户消息：%s
-
-请只返回JSON格式的数据，不要包含任何其他文字。`, message)
+	promptTemplates := utils.NewPromptTemplates()
+	extractionPrompt := promptTemplates.InfoExtractionPrompt()
+	return fmt.Sprintf("%s\n\n用户消息：%s\n\n请只返回JSON格式的数据，不要包含任何其他文字。", extractionPrompt, message)
 }
 
 // ExtractUserInfoWithAI 使用AI提取用户信息
 func (s *AIService) ExtractUserInfoWithAI(prompt string) (string, error) {
 	// 构建消息列表
+	promptTemplates := utils.NewPromptTemplates()
 	messages := []OpenAIMessage{
 		{
 			Role:    "system",
-			Content: "你是一个专业的信息提取助手。请严格按照要求提取信息并以JSON格式返回。",
+			Content: promptTemplates.InfoExtractionSystemPrompt(),
 		},
 		{
 			Role:    "user",

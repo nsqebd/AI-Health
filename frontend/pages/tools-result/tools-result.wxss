@@ -27,24 +27,25 @@
 /* 结果区域 */
 .result-section {
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 40rpx;
   margin-bottom: 30rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10rpx);
 }
 
 /* 结果头部 */
 .result-header {
   text-align: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
 }
 
 .result-title {
   display: block;
   color: #333;
-  font-size: 42rpx;
+  font-size: 44rpx;
   font-weight: 700;
-  margin-bottom: 10rpx;
+  margin-bottom: 12rpx;
 }
 
 .result-subtitle {
@@ -53,9 +54,32 @@
   font-size: 28rpx;
 }
 
-/* 整体评分 */
-.overall-score-section {
+/* 整体评分和动作识别合并 */
+.score-action-section {
   margin-bottom: 40rpx;
+}
+
+.score-action-card {
+  background: linear-gradient(135deg, #5b86e5 0%, #36d1dc 100%);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  color: white;
+  box-shadow: 0 6rpx 20rpx rgba(91, 134, 229, 0.3);
+  display: flex;
+  gap: 30rpx;
+}
+
+.left-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 140rpx;
+}
+
+.right-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .section-title {
@@ -69,11 +93,11 @@
 
 .section-title::before {
   content: '';
-  width: 8rpx;
-  height: 32rpx;
+  width: 6rpx;
+  height: 30rpx;
   background: linear-gradient(135deg, #4caf50, #66bb6a);
   border-radius: 4rpx;
-  margin-right: 16rpx;
+  margin-right: 14rpx;
 }
 
 .score-display {
@@ -83,52 +107,46 @@
   border-radius: 16rpx;
   padding: 30rpx;
   color: white;
+  box-shadow: 0 6rpx 20rpx rgba(76, 175, 80, 0.3);
 }
 
-.score-circle {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+.score-level-unit {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-right: 30rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50rpx;
+  padding: 20rpx 24rpx;
+  backdrop-filter: blur(10rpx);
+  min-width: 120rpx;
 }
 
 .score-number {
   font-size: 48rpx;
   font-weight: 700;
   line-height: 1;
+  margin-bottom: 4rpx;
 }
 
-.score-unit {
-  font-size: 24rpx;
-  margin-top: 4rpx;
-}
 
 .score-info {
   flex: 1;
 }
 
+
+
 .score-level {
-  display: block;
-  font-size: 36rpx;
+  font-size: 26rpx;
   font-weight: 600;
-  margin-bottom: 10rpx;
+  text-align: center;
 }
 
 .score-description {
   display: block;
-  font-size: 28rpx;
-  line-height: 1.5;
+  font-size: 30rpx;
+  line-height: 1.6;
   opacity: 0.9;
-}
-
-/* 动作识别 */
-.action-recognition-section {
-  margin-bottom: 40rpx;
 }
 
 .action-card {
@@ -138,11 +156,23 @@
   border-radius: 16rpx;
   padding: 30rpx;
   color: white;
+  box-shadow: 0 6rpx 20rpx rgba(79, 172, 254, 0.3);
+}
+
+/* 用于独立显示时的样式 */
+.action-recognition-section {
+  margin-bottom: 40rpx;
+}
+
+.action-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
 }
 
 .action-icon {
-  font-size: 60rpx;
-  margin-right: 30rpx;
+  font-size: 50rpx;
+  margin-right: 16rpx;
 }
 
 .action-info {
@@ -150,16 +180,14 @@
 }
 
 .action-name {
-  display: block;
-  font-size: 36rpx;
+  font-size: 34rpx;
   font-weight: 600;
-  margin-bottom: 8rpx;
 }
 
 .action-desc {
-  display: block;
-  font-size: 26rpx;
+  font-size: 28rpx;
   opacity: 0.9;
+  line-height: 1.5;
 }
 
 /* 媒体显示 */
@@ -175,6 +203,7 @@
   padding: 30rpx;
   color: #333;
   transition: all 0.3s ease;
+  box-shadow: 0 6rpx 20rpx rgba(252, 182, 159, 0.3);
 }
 
 .media-card:active {
@@ -194,21 +223,21 @@
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  margin-bottom: 8rpx;
+  margin-bottom: 10rpx;
   color: #333;
 }
 
 .media-desc {
   display: block;
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #666;
 }
 
 .media-preview {
   background: rgba(255, 255, 255, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 20rpx;
-  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  padding: 16rpx 32rpx;
   transition: all 0.3s ease;
 }
 
@@ -217,28 +246,28 @@
 }
 
 .preview-text {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #333;
   font-weight: 500;
 }
 
 /* 详细姿势分析 */
 .posture-analysis-section {
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
 }
 
 .posture-list {
   background: #f8f9fa;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   overflow: hidden;
 }
 
 .posture-item {
   background: white;
-  margin-bottom: 20rpx;
-  border-radius: 12rpx;
-  padding: 30rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  margin-bottom: 24rpx;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 
 .posture-item:last-child {
@@ -249,28 +278,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20rpx;
-  padding-bottom: 20rpx;
+  margin-bottom: 24rpx;
+  padding-bottom: 24rpx;
   border-bottom: 1px solid #eee;
 }
 
 .posture-time {
   color: #666;
-  font-size: 26rpx;
+  font-size: 28rpx;
 }
 
 .posture-type {
   color: #333;
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 500;
 }
 
 .posture-score {
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
-  padding: 8rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  font-size: 26rpx;
   font-weight: 500;
 }
 
@@ -310,7 +339,7 @@
 
 /* 动作建议 */
 .movement-tips-section {
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
 }
 
 .tips-list {
@@ -320,60 +349,76 @@
 .tip-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 12rpx;
-  padding: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 24rpx;
   background: #f8f9fa;
-  border-radius: 8rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+  background: #e9ecef;
+  transform: translateY(-2rpx);
 }
 
 .tip-icon {
-  font-size: 24rpx;
-  margin-right: 12rpx;
-  margin-top: 2rpx;
+  font-size: 28rpx;
+  margin-right: 16rpx;
+  margin-top: 4rpx;
 }
 
 .tip-text {
   flex: 1;
   color: #333;
-  font-size: 26rpx;
-  line-height: 1.5;
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-weight: 400;
 }
 
 /* 安全警告 */
 .safety-warnings-section {
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
 }
 
 .warnings-list {
   background: #f8d7da;
-  border-radius: 16rpx;
-  padding: 30rpx;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  box-shadow: 0 4rpx 12rpx rgba(220, 53, 69, 0.1);
 }
 
 .warning-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 20rpx;
-  padding: 20rpx;
+  margin-bottom: 24rpx;
+  padding: 24rpx;
   background: white;
-  border-radius: 12rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  border-left: 4rpx solid #dc3545;
+  transition: all 0.3s ease;
 }
 
 .warning-item:last-child {
   margin-bottom: 0;
 }
 
+.warning-item:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12);
+}
+
 .warning-icon {
-  font-size: 32rpx;
-  margin-right: 20rpx;
+  font-size: 36rpx;
+  margin-right: 24rpx;
   margin-top: 4rpx;
 }
 
 .warning-text {
   flex: 1;
   color: #721c24;
-  font-size: 28rpx;
+  font-size: 30rpx;
   line-height: 1.6;
   font-weight: 500;
 }
@@ -385,58 +430,111 @@
 
 .plan-card {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 16rpx;
-  padding: 30rpx;
+  border-radius: 20rpx;
+  padding: 40rpx;
   color: white;
+  box-shadow: 0 8rpx 32rpx rgba(102, 126, 234, 0.3);
 }
 
-.plan-header {
+/* 基本信息区域 */
+.plan-basic-info {
   display: flex;
-  flex-direction: column;
-  gap: 10rpx;
-  margin-bottom: 30rpx;
-  padding-bottom: 20rpx;
+  gap: 30rpx;
+  margin-bottom: 40rpx;
+  padding-bottom: 30rpx;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.plan-duration, .plan-frequency {
-  font-size: 28rpx;
-  font-weight: 500;
-}
-
-.progression-title, .alternatives-title, .equipment-title, .tips-title {
-  display: block;
-  color: white;
-  font-size: 28rpx;
-  font-weight: 500;
-  margin-bottom: 16rpx;
-  margin-top: 20rpx;
-}
-
-.progression-list, .alternatives-list, .equipment-list, .tips-section .tips-list {
-  margin-bottom: 20rpx;
-}
-
-.progression-item, .alternative-item, .equipment-item, .tips-section .tip-item {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 12rpx;
-  padding: 16rpx;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 8rpx;
-}
-
-.progression-icon, .alternative-icon, .equipment-icon, .tips-section .tip-icon {
-  font-size: 24rpx;
-  margin-right: 12rpx;
-  margin-top: 2rpx;
-}
-
-.progression-text, .alternative-text, .equipment-text, .tips-section .tip-text {
+.plan-info-item {
   flex: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.plan-info-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.plan-info-content {
+  flex: 1;
+}
+
+.plan-info-label {
+  display: block;
+  font-size: 28rpx; /* 增大字体 */
+  opacity: 0.8;
+  margin-bottom: 8rpx;
+  font-weight: 500; /* 增加字重 */
+}
+
+.plan-info-value {
+  display: block;
+  font-size: 24rpx; /* 减小字体 */
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 计划章节 */
+.plan-section {
+  margin-bottom: 30rpx;
+}
+
+.plan-section:last-child {
+  margin-bottom: 0;
+}
+
+.plan-section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.plan-section-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+}
+
+.plan-section-title {
+  font-size: 30rpx;
+  font-weight: 600;
   color: white;
-  font-size: 26rpx;
-  line-height: 1.5;
+}
+
+.plan-section-content {
+  /* 移除左边距，让文本紧贴左边 */
+  padding-left: 0;
+}
+
+.plan-item {
+  margin-bottom: 16rpx;
+  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12rpx;
+  border-left: 4rpx solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.plan-item:last-child {
+  margin-bottom: 0;
+}
+
+.plan-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateX(4rpx);
+}
+
+.plan-item-text {
+  font-size: 24rpx; /* 减小字体 */
+  line-height: 1.6;
+  color: white;
+  font-weight: 400;
 }
 
 /* 分析时间 */
@@ -534,30 +632,46 @@
 /* 操作按钮 */
 .action-buttons {
   display: flex;
-  gap: 20rpx;
-  margin-top: 40rpx;
+  gap: 24rpx;
+  margin-top: 50rpx;
 }
 
 .action-btn {
   flex: 1;
-  height: 88rpx;
-  border-radius: 44rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32rpx;
-  font-weight: 500;
+  font-weight: 600;
   border: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:active {
+  transform: scale(0.98);
 }
 
 .secondary-btn {
   background: #f8f9fa;
   color: #666;
+  border: 2rpx solid #e9ecef;
+}
+
+.secondary-btn:active {
+  background: #e9ecef;
 }
 
 .primary-btn {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
+  box-shadow: 0 6rpx 20rpx rgba(102, 126, 234, 0.3);
+}
+
+.primary-btn:active {
+  box-shadow: 0 4rpx 16rpx rgba(102, 126, 234, 0.4);
 }
 
 .btn-icon {
@@ -624,9 +738,26 @@
     margin-bottom: 20rpx;
   }
   
-  .plan-header {
+  /* 训练计划响应式 */
+  .plan-basic-info {
     flex-direction: column;
-    gap: 10rpx;
+    gap: 20rpx;
+  }
+  
+  .plan-info-item {
+    padding: 20rpx;
+  }
+  
+  .plan-section-content {
+    padding-left: 0;
+  }
+  
+  .plan-item {
+    padding: 16rpx;
+  }
+  
+  .plan-card {
+    padding: 30rpx;
   }
   
   .action-buttons {

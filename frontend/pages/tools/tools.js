@@ -630,8 +630,8 @@ Page({
         // 记录运动分析
         usageStatsManager.recordExerciseAnalysis();
 
-        // 保存到历史记录
-        this.saveActionRecord(analysisResult);
+        // 注意：后端已经自动保存了分析记录，不需要重复保存
+        // this.saveActionRecord(analysisResult);
 
         wx.showToast({
           title: '分析完成',
@@ -957,12 +957,22 @@ Page({
       analysis_type: '运动姿势分析'
     };
 
-    // 根据媒体类型设置不同的字段
+    // 根据媒体类型设置不同的字段，并确保格式正确
     if (mediaType === 'image') {
-      requestData.image_data = mediaData;
+      // 图片数据：添加data URL前缀
+      if (!mediaData.startsWith('data:image/')) {
+        requestData.image_data = 'data:image/jpeg;base64,' + mediaData;
+      } else {
+        requestData.image_data = mediaData;
+      }
       console.log('设置图片数据字段');
     } else {
-      requestData.video_data = mediaData;
+      // 视频数据：添加data URL前缀
+      if (!mediaData.startsWith('data:video/')) {
+        requestData.video_data = 'data:video/mp4;base64,' + mediaData;
+      } else {
+        requestData.video_data = mediaData;
+      }
       console.log('设置视频数据字段');
     }
 
@@ -1009,8 +1019,8 @@ Page({
           // 记录运动分析
           usageStatsManager.recordExerciseAnalysis();
 
-          // 保存到历史记录
-          this.saveActionRecord(analysisResult);
+          // 注意：后端已经自动保存了分析记录，不需要重复保存
+          // this.saveActionRecord(analysisResult);
 
           wx.showToast({
             title: '分析完成',

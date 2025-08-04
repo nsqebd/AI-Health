@@ -10,35 +10,31 @@
         <text class="result-subtitle">基于您的运动视频/图片的专业分析</text>
       </view>
       
-      <!-- 整体评分 -->
-      <view class="overall-score-section">
+      <!-- 整体评分和动作识别 -->
+      <view class="score-action-section" wx:if="{{analysisResult.overall_score || analysisResult.action_name}}">
         <view class="section-title">整体评分</view>
-        <view class="score-display">
-          <view class="score-circle">
-            <text class="score-number">{{analysisResult.overall_score}}</text>
-            <text class="score-unit">分</text>
+        <view class="score-action-card">
+          <!-- 左侧：评分和级别 -->
+          <view class="left-section" wx:if="{{analysisResult.overall_score}}">
+            <view class="score-level-unit">
+              <text class="score-number">{{analysisResult.overall_score}}</text>
+              <text class="score-level">{{analysisResult.score_level}}</text>
+            </view>
           </view>
-          <view class="score-info">
-            <text class="score-level">{{analysisResult.score_level}}</text>
-            <text class="score-description">{{analysisResult.analysis_result}}</text>
+          
+          <!-- 右侧：动作识别和分析 -->
+          <view class="right-section" wx:if="{{analysisResult.action_name}}">
+            <view class="action-header">
+              <view class="action-icon">{{getActionIcon(analysisResult.action_name)}}</view>
+              <text class="action-name">{{analysisResult.action_name}}</text>
+            </view>
+            <text class="action-desc">{{analysisResult.analysis_result}}</text>
           </view>
         </view>
       </view>
 
-      <!-- 动作识别 -->
-      <view class="action-recognition-section" wx:if="{{analysisResult.action_name}}">
-        <view class="section-title">动作识别</view>
-        <view class="action-card">
-          <view class="action-icon">{{getActionIcon(analysisResult.action_name)}}</view>
-          <view class="action-info">
-            <text class="action-name">{{analysisResult.action_name}}</text>
-            <text class="action-desc">AI识别的运动动作类型</text>
-          </view>
-        </view>
-          </view>
-
       <!-- 原始媒体显示 -->
-      <view class="media-section" wx:if="{{analysisResult.media_path}}">
+      <view class="media-section" wx:if="{{analysisResult.media_path && analysisResult.media_path !== ''}}">
         <view class="section-title">原始媒体</view>
         <view class="media-card">
           <view class="media-type-icon">{{analysisResult.media_type === 'video' ? '🎬' : '📸'}}</view>
@@ -56,7 +52,7 @@
       <view class="posture-analysis-section" wx:if="{{analysisResult.posture_analysis && analysisResult.posture_analysis.length > 0}}">
         <view class="section-title">详细姿势分析</view>
         <view class="posture-list">
-          <view class="posture-item" wx:for="{{analysisResult.posture_analysis}}" wx:key="time_point">
+          <view class="posture-item" wx:for="{{analysisResult.posture_analysis}}" wx:key="time_point" wx:if="{{(item.issues && item.issues.length > 0) || (item.suggestions && item.suggestions.length > 0)}}">
             <view class="posture-header">
               <text class="posture-time">{{item.time_point}}</text>
               <text class="posture-type">{{item.posture_type}}</text>
@@ -79,7 +75,7 @@
             <!-- 改进建议 -->
             <view class="suggestions-section" wx:if="{{item.suggestions && item.suggestions.length > 0}}">
               <text class="suggestions-title">改进建议：</text>
-        <view class="suggestions-list">
+              <view class="suggestions-list">
                 <view class="suggestion-item" wx:for="{{item.suggestions}}" wx:for-item="suggestion" wx:key="*this">
                   <text class="suggestion-icon">💡</text>
                   <text class="suggestion-text">{{suggestion}}</text>
@@ -113,43 +109,62 @@
       </view>
 
       <!-- 训练计划 -->
-      <view class="exercise-plan-section" wx:if="{{analysisResult.exercise_plan}}">
+      <view class="exercise-plan-section" wx:if="{{analysisResult.exercise_plan && (analysisResult.exercise_plan.duration || analysisResult.exercise_plan.frequency || (analysisResult.exercise_plan.tips && analysisResult.exercise_plan.tips.length > 0) || (analysisResult.exercise_plan.alternatives && analysisResult.exercise_plan.alternatives.length > 0) || (analysisResult.exercise_plan.equipment && analysisResult.exercise_plan.equipment.length > 0))}}">
         <view class="section-title">个性化训练计划</view>
         <view class="plan-card">
-          <view class="plan-header">
-            <view class="plan-duration">建议时长：{{analysisResult.exercise_plan.duration}}</view>
-            <view class="plan-frequency">建议频率：{{analysisResult.exercise_plan.frequency}}</view>
+          <!-- 基本信息 -->
+          <view class="plan-basic-info">
+            <view class="plan-info-item">
+              <text class="plan-info-icon">⏱️</text>
+              <view class="plan-info-content">
+                <text class="plan-info-label">建议时长</text>
+                <text class="plan-info-value">{{analysisResult.exercise_plan.duration}}</text>
+              </view>
+            </view>
+            <view class="plan-info-item">
+              <text class="plan-info-icon">📅</text>
+              <view class="plan-info-content">
+                <text class="plan-info-label">建议频率</text>
+                <text class="plan-info-value">{{analysisResult.exercise_plan.frequency}}</text>
+              </view>
+            </view>
           </view>
           
           <!-- 训练建议 -->
-          <view class="tips-section" wx:if="{{analysisResult.exercise_plan.tips && analysisResult.exercise_plan.tips.length > 0}}">
-            <text class="tips-title">训练建议：</text>
-            <view class="tips-list">
-              <view class="tip-item" wx:for="{{analysisResult.exercise_plan.tips}}" wx:key="*this">
-                <text class="tip-icon">💡</text>
-                <text class="tip-text">{{item}}</text>
+          <view class="plan-section" wx:if="{{analysisResult.exercise_plan.tips && analysisResult.exercise_plan.tips.length > 0}}">
+            <view class="plan-section-header">
+              <text class="plan-section-icon">💡</text>
+              <text class="plan-section-title">训练建议</text>
+            </view>
+            <view class="plan-section-content">
+              <view class="plan-item" wx:for="{{analysisResult.exercise_plan.tips}}" wx:key="*this">
+                <text class="plan-item-text">{{item}}</text>
               </view>
             </view>
           </view>
           
           <!-- 替代动作 -->
-          <view class="alternatives-section" wx:if="{{analysisResult.exercise_plan.alternatives && analysisResult.exercise_plan.alternatives.length > 0}}">
-            <text class="alternatives-title">替代动作：</text>
-            <view class="alternatives-list">
-              <view class="alternative-item" wx:for="{{analysisResult.exercise_plan.alternatives}}" wx:key="*this">
-                <text class="alternative-icon">🔄</text>
-                <text class="alternative-text">{{item}}</text>
+          <view class="plan-section" wx:if="{{analysisResult.exercise_plan.alternatives && analysisResult.exercise_plan.alternatives.length > 0}}">
+            <view class="plan-section-header">
+              <text class="plan-section-icon">🔄</text>
+              <text class="plan-section-title">替代动作</text>
+            </view>
+            <view class="plan-section-content">
+              <view class="plan-item" wx:for="{{analysisResult.exercise_plan.alternatives}}" wx:key="*this">
+                <text class="plan-item-text">{{item}}</text>
               </view>
             </view>
           </view>
           
           <!-- 需要的器材 -->
-          <view class="equipment-section" wx:if="{{analysisResult.exercise_plan.equipment && analysisResult.exercise_plan.equipment.length > 0}}">
-            <text class="equipment-title">需要的器材：</text>
-            <view class="equipment-list">
-              <view class="equipment-item" wx:for="{{analysisResult.exercise_plan.equipment}}" wx:key="*this">
-                <text class="equipment-icon">🏋️</text>
-                <text class="equipment-text">{{item}}</text>
+          <view class="plan-section" wx:if="{{analysisResult.exercise_plan.equipment && analysisResult.exercise_plan.equipment.length > 0}}">
+            <view class="plan-section-header">
+              <text class="plan-section-icon">🏋️</text>
+              <text class="plan-section-title">需要的器材</text>
+            </view>
+            <view class="plan-section-content">
+              <view class="plan-item" wx:for="{{analysisResult.exercise_plan.equipment}}" wx:key="*this">
+                <text class="plan-item-text">{{item}}</text>
               </view>
             </view>
           </view>

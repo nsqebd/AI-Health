@@ -2,7 +2,7 @@
 const config = {
   // 开发环境配置
   development: {
-    baseURL: 'http://192.168.43.175:8080',
+    baseURL: 'http://10.30.25.84:8080',
     apiVersion: 'v1'
   },
   

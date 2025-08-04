@@ -13,19 +13,33 @@ import (
 	"time"
 
 	"myai-backend/config"
+	"myai-backend/utils"
 )
 
 // AIService AI服务
 type AIService struct {
-	config *config.AIConfig
-	client *http.Client // 添加HTTP客户端
+	config      *config.AIConfig
+	client      *http.Client // 添加HTTP客户端
+	videoClient *http.Client // 视频分析专用客户端，使用更长的超时时间
 }
 
 // NewAIService 创建AI服务
 func NewAIService(cfg *config.AIConfig) *AIService {
 	// 创建优化的HTTP客户端
 	client := &http.Client{
-		Timeout: 60 * time.Second, // 设置超时时间
+		Timeout: 120 * time.Second, // 增加超时时间到120秒，特别是对于图片/视频分析
+		Transport: &http.Transport{
+			MaxIdleConns:        100,              // 最大空闲连接数
+			MaxIdleConnsPerHost: 10,               // 每个主机的最大空闲连接数
+			IdleConnTimeout:     90 * time.Second, // 空闲连接超时时间
+			TLSHandshakeTimeout: 10 * time.Second, // TLS握手超时
+			DisableCompression:  false,            // 启用压缩
+		},
+	}
+
+	// 创建视频分析专用客户端，使用更长的超时时间
+	videoClient := &http.Client{
+		Timeout: 180 * time.Second, // 视频分析使用180秒超时
 		Transport: &http.Transport{
 			MaxIdleConns:        100,              // 最大空闲连接数
 			MaxIdleConnsPerHost: 10,               // 每个主机的最大空闲连接数
@@ -36,8 +50,9 @@ func NewAIService(cfg *config.AIConfig) *AIService {
 	}
 
 	return &AIService{
-		config: cfg,
-		client: client,
+		config:      cfg,
+		client:      client,
+		videoClient: videoClient,
 	}
 }
 
@@ -308,7 +323,7 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		"user_message": userMessage,
 		"context":      context,
 		"has_video":    videoData != "",
-		"model":        "qwen2.5-omni-7b", // 专门用于视频分析的模型
+		"model":        "qwen2.5-omni-7b", // 视频分析必须使用qwen2.5-omni-7b
 		"max_tokens":   s.config.MaxTokens,
 		"temperature":  s.config.Temperature,
 	}
@@ -325,16 +340,8 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 	}
 
 	// 构建系统提示词
-	systemPrompt := `你是一个专业的运动分析助手。请仔细分析用户上传的运动视频，提供专业的运动姿势评估和建议。
-
-分析要求：
-1. 识别具体的运动动作类型
-2. 评估动作的标准度和完成质量
-3. 指出姿势问题和改进建议
-4. 提供安全注意事项
-5. 给出个性化的训练建议
-
-请用专业、易懂的语言回答，重点突出关键问题和改进方向。`
+	promptTemplates := utils.NewPromptTemplates()
+	systemPrompt := promptTemplates.VideoAnalysisSystemPrompt()
 
 	// 构建消息列表
 	var messages []OpenAIMessage
@@ -356,20 +363,39 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 	// 构建当前用户消息
 	var contentItems []interface{}
 
-	// 添加视频数据
+	// 添加视频或图片数据
 	if videoData != "" {
-		// 确保视频数据格式正确
+		// 确保数据格式正确
 		cleanData := videoData
-		if !strings.HasPrefix(videoData, "data:video/") {
-			cleanData = "data:video/mp4;base64," + videoData
+
+		// 如果已经是完整的data URL，直接使用
+		if strings.HasPrefix(videoData, "data:video/") || strings.HasPrefix(videoData, "data:image/") {
+			cleanData = videoData
+		} else {
+			// 判断是图片还是视频，并添加相应的前缀
+			if strings.Contains(videoData, "data:video/") || strings.Contains(videoData, ".mp4") || strings.Contains(videoData, ".mov") || strings.Contains(videoData, ".avi") {
+				cleanData = "data:video/mp4;base64," + videoData
+			} else {
+				cleanData = "data:image/jpeg;base64," + videoData
+			}
 		}
 
-		contentItems = append(contentItems, map[string]interface{}{
-			"type": "video_url",
-			"video_url": map[string]string{
-				"url": cleanData,
-			},
-		})
+		// 根据数据类型添加相应的内容
+		if strings.Contains(cleanData, "data:video/") {
+			contentItems = append(contentItems, map[string]interface{}{
+				"type": "video_url",
+				"video_url": map[string]string{
+					"url": cleanData,
+				},
+			})
+		} else {
+			contentItems = append(contentItems, map[string]interface{}{
+				"type": "image_url",
+				"image_url": map[string]string{
+					"url": cleanData,
+				},
+			})
+		}
 	}
 
 	// 添加文本内容
@@ -378,7 +404,7 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		"text": userMessage,
 	})
 
-	// 使用数组格式包含视频和文本
+	// 使用数组格式包含媒体和文本
 	var userContent interface{}
 	if videoData != "" {
 		userContent = contentItems
@@ -391,13 +417,13 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		Content: userContent,
 	})
 
-	// 构建请求（使用qwen2.5-omni-7b模型）
+	// 构建请求（视频分析必须使用qwen2.5-omni-7b）
 	request := OpenAIRequest{
-		Model:       "qwen2.5-omni-7b", // 专门用于视频分析的模型
+		Model:       "qwen2.5-omni-7b", // 视频分析专用模型
 		Messages:    messages,
 		MaxTokens:   s.config.MaxTokens,
 		Temperature: s.config.Temperature,
-		Stream:      true, // qwen2.5-omni-7b 只支持流式输出
+		Stream:      false, // 使用非流式输出，避免长回答失控
 	}
 
 	// 序列化请求
@@ -445,57 +471,36 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		return "", fmt.Errorf("API请求失败，状态码: %d, 响应: %s", resp.StatusCode, string(body))
 	}
 
-	// 处理流式响应
-	var fullResponse strings.Builder
-	scanner := bufio.NewScanner(resp.Body)
-
-	for scanner.Scan() {
-		line := scanner.Text()
-		if line == "" {
-			continue
-		}
-
-		// 移除 "data: " 前缀
-		if strings.HasPrefix(line, "data: ") {
-			data := strings.TrimPrefix(line, "data: ")
-
-			// 检查是否是结束标记
-			if data == "[DONE]" {
-				break
-			}
-
-			// 解析JSON数据
-			var streamResp struct {
-				Choices []struct {
-					Delta struct {
-						Content string `json:"content"`
-					} `json:"delta"`
-					FinishReason string `json:"finish_reason"`
-				} `json:"choices"`
-			}
-
-			if err := json.Unmarshal([]byte(data), &streamResp); err != nil {
-				continue // 忽略解析错误，继续处理下一行
-			}
-
-			if len(streamResp.Choices) > 0 {
-				content := streamResp.Choices[0].Delta.Content
-				if content != "" {
-					fullResponse.WriteString(content)
-				}
-
-				// 检查是否完成
-				if streamResp.Choices[0].FinishReason == "stop" {
-					break
-				}
-			}
-		}
+	// 读取响应体
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Error = fmt.Sprintf("读取响应失败: %v", err)
+		log.Status = "error"
+		log.Duration = time.Since(startTime).Milliseconds()
+		s.writeAILog(log)
+		return "", fmt.Errorf("读取响应失败: %v", err)
 	}
 
-	aiResponse := fullResponse.String()
+	// 解析响应
+	var openaiResp OpenAIResponse
+	if err := json.Unmarshal(body, &openaiResp); err != nil {
+		log.Error = fmt.Sprintf("解析响应失败: %v", err)
+		log.Status = "error"
+		log.Duration = time.Since(startTime).Milliseconds()
+		s.writeAILog(log)
+		return "", fmt.Errorf("解析响应失败: %v", err)
+	}
 
-	// 记录响应信息
-	log.Response = aiResponse
+	// 提取AI响应
+	if len(openaiResp.Choices) == 0 {
+		log.Error = "AI响应为空"
+		log.Status = "error"
+		log.Duration = time.Since(startTime).Milliseconds()
+		s.writeAILog(log)
+		return "", fmt.Errorf("AI响应为空")
+	}
+
+	aiResponse := openaiResp.Choices[0].Message.Content
 
 	// 检查是否成功获取响应
 	if aiResponse == "" {
@@ -505,6 +510,9 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		s.writeAILog(log)
 		return "", fmt.Errorf("AI响应为空")
 	}
+
+	// 记录响应信息
+	log.Response = aiResponse
 
 	// 记录成功状态
 	log.Status = "success"
@@ -540,22 +548,10 @@ func (s *AIService) GenerateResponseWithUserContext(userMessage string, context 
 
 	// 构建系统提示词，根据用户状态调整
 	var systemPrompt string
+	promptTemplates := utils.NewPromptTemplates()
+
 	if isFirstTimeUser {
-		systemPrompt = `你是一个专业的健康助手，名叫小智。现在有一位新用户第一次使用我们的健康小程序，你需要：
-
-1. 热情欢迎新用户，但不要重复介绍自己
-2. 主动询问用户的基本信息（年龄、性别、身高、体重、健康目标等）
-3. 简要介绍小程序的四大核心功能：
-   - 智能饮食推荐：拍照分析菜单，提供营养建议
-   - 中医体质分析：上传身体部位照片，获得中医调理方案
-   - 健康档案管理：记录和分析健康数据
-   - 个性化健康计划：根据用户情况制定专属方案
-4. 引导用户尝试各个功能，强调程序的智能化和专业性
-5. 用亲切、专业的语气，让用户感受到被重视和关心
-
-请用友好、耐心的语气回答，主动引导用户提供信息。回复要简洁，突出重点。
-
-重要：请直接返回3-4段话，不要使用任何markdown格式（如#、-、*、**等），段落之间用空行分隔。`
+		systemPrompt = promptTemplates.ChatFirstTimeUserPrompt()
 	} else {
 		// 老用户，构建个性化提示词
 		userInfo := ""
@@ -580,12 +576,7 @@ func (s *AIService) GenerateResponseWithUserContext(userMessage string, context 
 			}
 		}
 
-		systemPrompt = fmt.Sprintf(`你是一个专业的健康助手，名叫小智。你了解用户的健康信息（仅作参考，不需要在回复中提及）：
-%s
-
-请根据用户的健康档案提供个性化的建议。用亲切、专业的语气回答，主动关心用户的健康状况。回复要简洁，突出重点，不要过于详细。
-
-重要：请直接返回3-4段话，不要使用任何markdown格式（如#、-、*、**等），段落之间用空行分隔。`, userInfo)
+		systemPrompt = promptTemplates.ChatReturningUserPrompt(userInfo)
 	}
 
 	// 构建消息列表
@@ -732,22 +723,10 @@ func (s *AIService) GenerateStreamResponse(userMessage string, context []string,
 
 	// 构建系统提示词，根据用户状态调整
 	var systemPrompt string
+	promptTemplates := utils.NewPromptTemplates()
+
 	if isFirstTimeUser {
-		systemPrompt = `你是一个专业的健康助手，名叫小智。现在有一位新用户第一次使用我们的健康小程序，你需要：
-
-1. 热情欢迎新用户，但不要重复介绍自己
-2. 主动询问用户的基本信息（年龄、性别、身高、体重、健康目标等）
-3. 简要介绍小程序的四大核心功能：
-   - 智能饮食推荐：拍照分析菜单，提供营养建议
-   - 中医体质分析：上传身体部位照片，获得中医调理方案
-   - 健康档案管理：记录和分析健康数据
-   - 个性化健康计划：根据用户情况制定专属方案
-4. 引导用户尝试各个功能，强调程序的智能化和专业性
-5. 用亲切、专业的语气，让用户感受到被重视和关心
-
-请用友好、耐心的语气回答，主动引导用户提供信息。回复要简洁，突出重点。
-
-重要：请直接返回3-4段话，不要使用任何markdown格式（如#、-、*、**等），段落之间用空行分隔。`
+		systemPrompt = promptTemplates.ChatFirstTimeUserPrompt()
 	} else {
 		// 老用户，构建个性化提示词
 		userInfo := ""
@@ -772,13 +751,7 @@ func (s *AIService) GenerateStreamResponse(userMessage string, context []string,
 			}
 		}
 
-		systemPrompt = fmt.Sprintf(`你是一个专业的健康助手，名叫小智。你了解用户的健康信息（仅作参考，不需要在回复中提及）：
-
-		%s
-		
-请根据用户的健康档案提供个性化的建议。用亲切、专业的语气回答，主动关心用户的健康状况。回复要简洁，突出重点，不要过于详细。
-
-重要：请直接返回3-4段话，不要使用任何markdown格式（如#、-、*、**等），段落之间用空行分隔。`, userInfo)
+		systemPrompt = promptTemplates.ChatReturningUserPrompt(userInfo)
 	}
 
 	// 构建消息列表
@@ -1061,31 +1034,55 @@ func (s *AIService) validateImageData(imageData string) error {
 	return nil
 }
 
+// validateVideoData 验证视频数据
 func (s *AIService) validateVideoData(videoData string) error {
-	// 检查Base64编码是否有效
-	if len(videoData) == 0 {
+	if videoData == "" {
 		return fmt.Errorf("视频数据为空")
 	}
 
-	// 检查Base64编码长度（50MB限制）
-	if len(videoData) > 50*1024*1024 {
-		return fmt.Errorf("视频数据过大，超过50MB限制")
+	// 检查数据长度
+	if len(videoData) < 100 {
+		return fmt.Errorf("视频数据长度不足")
 	}
 
-	// 移除可能的数据URL前缀
+	// 如果是data URL格式，提取Base64部分
 	cleanData := videoData
 	if strings.HasPrefix(videoData, "data:video/") {
 		parts := strings.Split(videoData, ",")
 		if len(parts) == 2 {
 			cleanData = parts[1]
+		} else {
+			return fmt.Errorf("视频data URL格式不正确")
 		}
 	}
 
-	// 尝试解码Base64验证格式
-	_, err := base64.StdEncoding.DecodeString(cleanData)
-	if err != nil {
-		return fmt.Errorf("Base64编码格式无效: %v", err)
+	// 检查是否是Base64编码
+	if !s.isValidBase64(cleanData) {
+		return fmt.Errorf("视频数据不是有效的Base64编码")
+	}
+
+	// 检查数据大小（限制在50MB以内）
+	if len(cleanData) > 50*1024*1024 {
+		return fmt.Errorf("视频数据过大，请上传小于50MB的视频")
 	}
 
 	return nil
+}
+
+// isValidBase64 检查字符串是否为有效的Base64编码
+func (s *AIService) isValidBase64(str string) bool {
+	// 检查Base64字符集
+	base64Chars := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/="
+	for _, char := range str {
+		if !strings.ContainsRune(base64Chars, char) {
+			return false
+		}
+	}
+
+	// 检查长度是否为4的倍数
+	if len(str)%4 != 0 {
+		return false
+	}
+
+	return true
 }

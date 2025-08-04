@@ -3,6 +3,7 @@ package services
 import (
 	"encoding/json"
 	"myai-backend/models"
+	"myai-backend/utils"
 	"strconv"
 	"strings"
 )
@@ -89,36 +90,9 @@ func (s *HealthTagService) buildHealthTagPrompt(healthProfile *models.HealthProf
 		}
 	}
 
-	prompt += `请生成8-12个个性化的健康标签，每个标签包含：
-1. id: 唯一标识符（数字）
-2. icon: 表情符号图标
-3. text: 标签文本（2-4个字，最多6个字）
-4. type: 标签类型（success-成功/正常, warning-警告, danger-危险, info-信息, suggestion-建议）
-
-请用JSON格式返回，格式如下：
-[
-  {
-    "id": 1,
-    "icon": "✅",
-    "text": "BMI正常",
-    "type": "success"
-  },
-  {
-    "id": 2,
-    "icon": "💪",
-    "text": "运动达人",
-    "type": "success"
-  }
-]
-
-标签要求：
-- 标签文本必须简短，2-4个字最佳，最多不超过6个字
-- 基于用户的具体情况生成
-- 包含健康状态评估
-- 提供个性化建议
-- 涵盖饮食、运动、生活习惯等方面
-- 使用积极正面的语言
-- 避免冗长描述，保持简洁明了`
+	// 使用统一的提示词模板
+	promptTemplates := utils.NewPromptTemplates()
+	prompt += promptTemplates.HealthTagPrompt()
 
 	return prompt
 }
