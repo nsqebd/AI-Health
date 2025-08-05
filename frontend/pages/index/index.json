@@ -4,6 +4,7 @@
   "navigationBarTextStyle": "white",
   "usingComponents": {
     "floating-ai": "/components/floating-ai/floating-ai",
-    "chat-popup": "/components/chat-popup/chat-popup"
+    "chat-popup": "/components/chat-popup/chat-popup",
+    "guide-overlay": "/components/guide-overlay/guide-overlay"
   }
 } 

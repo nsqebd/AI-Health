@@ -91,22 +91,22 @@
   padding: 10rpx 40rpx 120rpx 40rpx; /* 进一步减少顶部内边距 */
   display: flex;
   flex-direction: column;
-  gap: 20rpx; /* 减少模块间距 */
+  gap: 16rpx; /* 核心功能之间的间距 */
 }
 
-/* AI对话模块 - 完全模仿图片 */
+/* AI对话模块 - 突出AI对话功能 */
 .ai-dialogue-section {
   width: 100%;
 }
 
 .ai-dialogue-card {
   background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-  border-radius: 24rpx;
-  padding: 40rpx;
+  border-radius: 26rpx; /* 增大圆角 */
+  padding: 44rpx; /* 增大内边距 */
   display: flex;
   align-items: center;
-  gap: 30rpx;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
+  gap: 32rpx; /* 增大间距 */
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.12); /* 增强阴影效果 */
   position: relative;
   overflow: hidden;
 }
@@ -138,14 +138,14 @@
 }
 
 .nurse-avatar {
-  width: 200rpx; /* 增大为方形尺寸 */
-  height: 200rpx; /* 增大为方形尺寸 */
+  width: 220rpx; /* 增大为方形尺寸，突出AI对话 */
+  height: 220rpx; /* 增大为方形尺寸，突出AI对话 */
   background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
-  border-radius: 16rpx; /* 改为方形圆角 */
+  border-radius: 18rpx; /* 增大圆角 */
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.18); /* 增强阴影 */
   overflow: hidden;
 }
 
@@ -199,19 +199,19 @@
   background: linear-gradient(135deg, #5aaa5e 0%, #6bb46f 100%);
   color: #fff;
   border: none;
-  border-radius: 50rpx;
-  padding: 24rpx 40rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  box-shadow: 0 6rpx 20rpx rgba(86, 175, 89, 0.3);
+  border-radius: 52rpx; /* 增大圆角 */
+  padding: 28rpx 44rpx; /* 增大内边距 */
+  font-size: 32rpx; /* 增大字体 */
+  font-weight: 700; /* 增强字重 */
+  box-shadow: 0 8rpx 24rpx rgba(86, 175, 89, 0.35); /* 增强阴影 */
   transition: all 0.3s ease;
   align-self: flex-start;
   display: flex;
   align-items: center;
   justify-content: center; /* 文字居中 */
-  gap: 12rpx;
+  gap: 14rpx; /* 增大间距 */
   animation: float 3s ease-in-out infinite; /* 添加浮动动画 */
-  margin-top: 20rpx; /* 向下调整 */
+  margin-top: 24rpx; /* 向下调整 */
 }
 
 .start-dialogue-btn:active {
@@ -227,31 +227,31 @@
   color: #fff;
 }
 
-/* 功能模块区域 - 增大卡片尺寸 */
+/* 功能模块区域 - 突出三大核心功能 */
 .function-section {
   width: 100%;
 }
 
 .function-cards {
   display: flex;
-  gap: 20rpx;
+  gap: 16rpx; /* 减小间距，让卡片更紧凑 */
   width: 100%;
 }
 
 .function-card {
   flex: 1;
   background: rgba(255, 255, 255, 0.95);
-  border-radius: 20rpx;
-  padding: 30rpx 24rpx; /* 减少上下内边距 */
+  border-radius: 18rpx; /* 稍微减小圆角 */
+  padding: 28rpx 20rpx; /* 增加上下内边距，让卡片更突出 */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16rpx; /* 减少间距 */
-  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
+  gap: 14rpx; /* 调整间距 */
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1); /* 增强阴影效果 */
   backdrop-filter: blur(10px);
   border: 1rpx solid rgba(255, 255, 255, 0.3);
   transition: all 0.3s ease;
-  min-height: 200rpx; /* 减少最小高度 */
+  min-height: 220rpx; /* 增加最小高度，让三大功能更突出 */
 }
 
 .function-card:active {
@@ -272,19 +272,19 @@
 }
 
 .card-icon-container {
-  width: 100rpx; /* 增大图标容器 */
-  height: 100rpx; /* 增大图标容器 */
+  width: 110rpx; /* 增大图标容器，让三大功能更突出 */
+  height: 110rpx; /* 增大图标容器，让三大功能更突出 */
   background: rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
-  margin-bottom: 4rpx; /* 减少底部间距 */
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12); /* 增强阴影 */
+  margin-bottom: 6rpx; /* 增加底部间距 */
 }
 
 .card-icon {
-  font-size: 50rpx; /* 增大图标 */
+  font-size: 56rpx; /* 增大图标，让三大功能更突出 */
 }
 
 .card-content {
@@ -296,61 +296,97 @@
 }
 
 .card-title {
-  font-size: 32rpx; /* 增大标题字体 */
-  font-weight: 600;
+  font-size: 34rpx; /* 增大标题字体，让三大功能更突出 */
+  font-weight: 700; /* 增强字重 */
   color: #333;
 }
 
 .card-desc {
-  font-size: 24rpx; /* 增大描述字体 */
+  font-size: 26rpx; /* 增大描述字体，让三大功能更突出 */
   color: #666;
   line-height: 1.3; /* 减少行高 */
 }
 
-/* 健康数据概览区域 */
+/* 健康公告栏 - 公告栏样式 */
 .health-overview-section {
   width: 100%;
+  margin-top: 40rpx; /* 增加与上方核心功能的距离 */
 }
 
 .overview-card {
-  background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
-  border-radius: 16rpx;
-  padding: 28rpx; /* 增大内边距 */
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); /* 今日健康背景色 */
+  border-radius: 14rpx; /* 减小圆角 */
+  padding: 16rpx; /* 减小内边距 */
+  box-shadow: 0 3rpx 12rpx rgba(0, 0, 0, 0.06); /* 减小阴影 */
+  border: 1rpx solid #dee2e6; /* 减小边框 */
+  position: relative;
+  overflow: hidden;
 }
 
+
+
+/* 今日状态标题样式 */
+.bulletin-header {
+  display: flex;
+  justify-content: center; /* 居中对齐 */
+  align-items: center;
+  margin-bottom: 8rpx; /* 标题与内容卡片的间距 */
+  padding: 8rpx 0; /* 标题内边距 */
+}
+
+.bulletin-title-container {
+  display: flex;
+  align-items: center;
+  gap: 10rpx; /* 减小间距 */
+}
+
+.bulletin-icon {
+  font-size: 28rpx; /* 减小图标 */
+  filter: drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.1)); /* 减小阴影 */
+}
+
+.bulletin-title {
+  font-size: 28rpx; /* 减小标题字体 */
+  font-weight: 600; /* 减小字重 */
+  color: #495057;
+  letter-spacing: 0.5rpx; /* 减小字间距 */
+}
+
+
+
 .overview-header {
-  margin-bottom: 28rpx; /* 增大底部间距 */
+  margin-bottom: 16rpx; /* 减小底部间距 */
   text-align: center;
 }
 
 .overview-title {
-  font-size: 36rpx; /* 增大标题字体 */
-  font-weight: 700;
+  font-size: 28rpx; /* 减小标题字体 */
+  font-weight: 600;
   color: #2e7d32;
 }
 
 .overview-content {
   display: flex;
   flex-direction: column;
-  gap: 16rpx; /* 增大间距 */
+  gap: 10rpx; /* 内容间距 */
+  padding-top: 0; /* 内容区域不需要顶部内边距 */
 }
 
 .overview-row {
   display: flex;
-  gap: 16rpx; /* 增大间距 */
+  gap: 12rpx; /* 减小间距 */
 }
 
 .overview-item {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 16rpx; /* 增大间距 */
-  padding: 20rpx; /* 增大内边距 */
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 12rpx; /* 增大圆角 */
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  gap: 10rpx; /* 减小间距 */
+  padding: 12rpx; /* 减小项目内边距 */
+  background: rgba(255, 255, 255, 0.95); /* 今日健康项目背景 */
+  border-radius: 8rpx; /* 减小项目圆角 */
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.05); /* 减小项目阴影 */
+  border: 1rpx solid rgba(222, 226, 230, 0.5); /* 今日健康项目边框 */
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -388,43 +424,43 @@
 }
 
 .item-icon-container {
-  width: 60rpx; /* 增大图标容器 */
-  height: 60rpx; /* 增大图标容器 */
+  width: 44rpx; /* 进一步减小图标容器 */
+  height: 44rpx; /* 进一步减小图标容器 */
   background: rgba(255, 255, 255, 0.95);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.05); /* 进一步减小阴影 */
   transition: all 0.3s ease;
 }
 
 .item-icon {
-  font-size: 28rpx; /* 增大图标 */
+  font-size: 22rpx; /* 进一步减小图标 */
 }
 
 .item-content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6rpx; /* 增大间距 */
+  gap: 4rpx; /* 减小间距 */
 }
 
 .item-title {
-  font-size: 26rpx; /* 增大标题字体 */
+  font-size: 20rpx; /* 进一步减小标题字体 */
   color: #666;
   font-weight: 500;
 }
 
 .item-value {
-  font-size: 30rpx; /* 增大数值字体 */
+  font-size: 24rpx; /* 进一步减小数值字体 */
   color: #333;
   font-weight: 600;
 }
 
 .item-desc {
-  font-size: 22rpx; /* 增大描述字体 */
+  font-size: 18rpx; /* 进一步减小描述字体 */
   color: #888;
 }
 
@@ -435,17 +471,17 @@
   opacity: 0.8;
 }
 
-/* 健康小tips区域 */
+/* 健康小tips区域 - 适当调整 */
 .health-tips-section {
   width: 100%;
-  margin-bottom: -10rpx; /* 减少与下方模块的间距 */
+  margin-bottom: -8rpx; /* 进一步减少与下方模块的间距 */
 }
 
 .tips-card {
   background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
-  border-radius: 16rpx;
-  padding: 12rpx 20rpx; /* 减少上下内边距 */
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  border-radius: 14rpx; /* 稍微减小圆角 */
+  padding: 10rpx 18rpx; /* 进一步减少上下内边距 */
+  box-shadow: 0 3rpx 12rpx rgba(0, 0, 0, 0.06); /* 减小阴影 */
   border: 1rpx solid rgba(255, 255, 255, 0.3);
 }
 
@@ -569,8 +605,32 @@
 @media (max-width: 750rpx) {
   .main-content {
     padding: 8rpx 30rpx; /* 进一步减少移动端顶部内边距 */
-    gap: 16rpx; /* 减少移动端模块间距 */
+    gap: 16rpx; /* 核心功能之间的间距 */
   }
+  
+  /* 移动端今日状态样式 */
+  .health-overview-section {
+    margin-top: 28rpx; /* 移动端进一步减少间距 */
+  }
+  
+  .overview-card {
+    padding: 12rpx; /* 移动端进一步减少内边距 */
+  }
+  
+  .bulletin-header {
+    margin-bottom: 10rpx; /* 移动端标题与内容卡片的间距 */
+    padding: 6rpx 0; /* 移动端标题内边距 */
+  }
+  
+  .bulletin-title {
+    font-size: 24rpx; /* 移动端进一步减少标题字体 */
+  }
+  
+  .bulletin-icon {
+    font-size: 24rpx; /* 移动端进一步减少图标字体 */
+  }
+  
+
   
   .function-cards {
     flex-direction: column;
@@ -578,19 +638,19 @@
   }
   
   .function-card {
-    min-height: 160rpx; /* 进一步减少移动端最小高度 */
-    padding: 24rpx 20rpx; /* 减少移动端内边距 */
+    min-height: 180rpx; /* 增加移动端最小高度，让三大功能更突出 */
+    padding: 26rpx 22rpx; /* 增加移动端内边距 */
   }
   
   .ai-dialogue-card {
-    padding: 30rpx;
+    padding: 36rpx; /* 增加移动端内边距 */
     flex-direction: column;
     text-align: center;
   }
   
   .nurse-avatar {
-    width: 180rpx; /* 移动端方形尺寸 */
-    height: 180rpx; /* 移动端方形尺寸 */
+    width: 200rpx; /* 移动端方形尺寸，保持突出 */
+    height: 200rpx; /* 移动端方形尺寸，保持突出 */
   }
   
   .speech-bubble {
@@ -606,58 +666,58 @@
     align-self: center;
   }
 
-  /* 健康数据概览移动端适配 */
+  /* 今日健康移动端适配 */
   .overview-row {
-    gap: 8rpx; /* 减少行间距 */
+    gap: 4rpx; /* 进一步减少行间距 */
   }
 
   .overview-item {
-    padding: 12rpx;
-    gap: 10rpx;
+    padding: 8rpx; /* 进一步减少项目内边距 */
+    gap: 6rpx; /* 进一步减少间距 */
   }
 
   .item-icon-container {
-    width: 40rpx;
-    height: 40rpx;
+    width: 36rpx; /* 进一步缩小图标容器 */
+    height: 36rpx; /* 进一步缩小图标容器 */
   }
 
   .item-icon {
-    font-size: 20rpx;
+    font-size: 18rpx; /* 进一步缩小图标 */
   }
 
   .item-value {
-    font-size: 22rpx;
+    font-size: 20rpx; /* 进一步缩小数值 */
   }
 
   .item-desc {
-    font-size: 18rpx;
+    font-size: 16rpx; /* 进一步缩小描述 */
   }
 
   .item-hint {
-    font-size: 16rpx;
+    font-size: 14rpx; /* 进一步缩小提示 */
   }
 
-  /* 健康小tips移动端适配 */
+  /* 健康小tips移动端适配 - 进一步缩小 */
   .tips-card {
-    padding: 8rpx 16rpx; /* 进一步减少上下内边距 */
+    padding: 6rpx 14rpx; /* 进一步减少上下内边距 */
   }
 
   .tips-item {
-    gap: 8rpx; /* 减少元素间距 */
-    padding: 2rpx 0; /* 进一步减少上下内边距 */
+    gap: 6rpx; /* 进一步减少元素间距 */
+    padding: 1rpx 0; /* 进一步减少上下内边距 */
   }
 
   .tips-label {
-    font-size: 20rpx;
+    font-size: 18rpx; /* 进一步缩小标签字体 */
   }
 
   .tips-icon {
-    font-size: 20rpx;
+    font-size: 18rpx; /* 进一步缩小图标字体 */
     transform: scaleX(-1); /* 水平镜像翻转 */
   }
 
   .tips-text {
-    font-size: 22rpx;
+    font-size: 20rpx; /* 进一步缩小文本字体 */
   }
 
   /* 移动端日历样式 */
@@ -1059,4 +1119,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-} 
+}
+
+ 

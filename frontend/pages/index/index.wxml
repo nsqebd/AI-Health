@@ -95,8 +95,16 @@
       </view>
     </view>
 
-    <!-- 健康数据概览区域 -->
+    <!-- 今日状态区域 -->
     <view class="health-overview-section">
+      <!-- 今日状态标题 -->
+      <view class="bulletin-header">
+        <view class="bulletin-title-container">
+          <text class="bulletin-icon">📋</text>
+          <text class="bulletin-title">今日状态</text>
+        </view>
+      </view>
+      <!-- 今日状态内容卡片 -->
       <view class="overview-card">
         <view class="overview-content">
           <!-- 第一行 -->
@@ -169,6 +177,15 @@
     visible="{{floatingAIVisible}}" 
     bind:click="showChatPopup">
   </floating-ai>
+
+  <!-- 引导遮罩 -->
+  <guide-overlay 
+    visible="{{showGuide}}" 
+    currentStep="{{guideStep}}"
+    bind:complete="onGuideComplete">
+  </guide-overlay>
+
+
 
   <!-- 底部导航栏 -->
   <view class="bottom-nav" wx:if="{{showBottomNav}}">

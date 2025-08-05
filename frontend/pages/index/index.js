@@ -68,7 +68,11 @@ Page({
     currentMonth: 0,
 
     // 身体感受弹窗
-    showFeelingPopup: false
+    showFeelingPopup: false,
+    
+    // 引导相关
+    showGuide: false,
+    guideStep: 0
   },
 
   onLoad: function (options) {
@@ -88,6 +92,9 @@ Page({
     setTimeout(() => {
       this.checkFirstLogin();
     }, 100);
+    
+    // 检查是否需要显示引导
+    this.checkGuideStatus();
     
     // 添加调试信息
     console.log('页面数据:', this.data);
@@ -664,5 +671,26 @@ Page({
         checkinHint: '点击打卡'
       });
     }
+  },
+
+  // 检查引导状态
+  checkGuideStatus: function() {
+    const guideCompleted = wx.getStorageSync('guideCompleted');
+    if (!guideCompleted) {
+      // 延迟显示引导，确保页面完全加载
+      setTimeout(() => {
+        this.setData({
+          showGuide: true
+        });
+      }, 500);
+    }
+  },
+
+  // 引导完成
+  onGuideComplete: function() {
+    this.setData({
+      showGuide: false
+    });
+    console.log('引导完成');
   }
 }); 

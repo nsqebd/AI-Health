@@ -69,7 +69,11 @@ func (p *PromptTemplates) DietAnalysisMenuPrompt() string {
 9. 不能有任何注释或说明
 10. tips数组每个元素不超过20个字
 11. 绝对禁止重复文本和冗长描述
-12. 严格按照以下格式：
+12. 所有文本内容必须使用中文，包括菜品名称、推荐理由、健康建议等
+13. 菜品名称使用常见的中文菜名
+14. 推荐理由要具体且符合中文表达习惯
+15. 健康建议要实用且易于理解
+16. 严格按照以下格式：
 
 **警告：如果返回markdown代码块将被直接拒绝！**
 
@@ -79,12 +83,12 @@ func (p *PromptTemplates) DietAnalysisMenuPrompt() string {
   "recommendations": [
     {
       "id": 1,
-      "name": "菜品名称",
-      "type": "荤菜/素菜/汤类/主食",
-      "reason": "推荐理由",
+      "name": "清蒸鲈鱼",
+      "type": "荤菜",
+      "reason": "富含优质蛋白质，脂肪含量低，适合减重期间食用",
       "calories": 200,
       "health_score": 85,
-      "ingredients": ["食材1", "食材2"]
+      "ingredients": ["鲈鱼", "姜丝", "葱丝", "蒸鱼豉油"]
     }
   ],
   "nutrition": {
@@ -95,7 +99,7 @@ func (p *PromptTemplates) DietAnalysisMenuPrompt() string {
     "fiber": 12
   },
   "health_score": 85,
-  "tips": ["建议1", "建议2", "建议3"]
+  "tips": ["建议多喝水", "增加蔬菜摄入", "控制盐分摄入"]
 }`
 }
 
@@ -120,7 +124,11 @@ func (p *PromptTemplates) DietAnalysisDishesPrompt() string {
 9. 不能有任何注释或说明
 10. tips数组每个元素不超过20个字
 11. 绝对禁止重复文本和冗长描述
-12. 严格按照以下格式：
+12. 所有文本内容必须使用中文，包括菜品名称、推荐理由、健康建议等
+13. 菜品名称使用常见的中文菜名
+14. 推荐理由要具体且符合中文表达习惯
+15. 健康建议要实用且易于理解
+16. 严格按照以下格式：
 
 **警告：如果返回markdown代码块将被直接拒绝！**
 
@@ -130,14 +138,14 @@ func (p *PromptTemplates) DietAnalysisDishesPrompt() string {
   "dish_analysis": [
     {
       "id": 1,
-      "name": "菜品名称",
-      "calories": 200,
-      "protein": 15,
-      "carbs": 20,
-      "fat": 8,
-      "recommendation_score": 85,
-      "recommendation_level": "excellent",
-      "recommendation_reason": "富含蛋白质 适合增肌"
+      "name": "红烧肉",
+      "calories": 350,
+      "protein": 25,
+      "carbs": 5,
+      "fat": 28,
+      "recommendation_score": 65,
+      "recommendation_level": "moderate",
+      "recommendation_reason": "蛋白质丰富但脂肪含量较高，建议适量食用"
     }
   ],
   "next_meal_recommendation": "下一餐推荐：建议选择清淡的蔬菜类菜品，补充膳食纤维",
@@ -149,7 +157,7 @@ func (p *PromptTemplates) DietAnalysisDishesPrompt() string {
     "fiber": 12
   },
   "health_score": 85,
-  "tips": ["建议1", "建议2", "建议3"]
+  "tips": ["建议多喝水", "增加蔬菜摄入", "控制盐分摄入"]
 }`
 }
 
@@ -280,34 +288,42 @@ func (p *PromptTemplates) VideoAnalysisPrompt() string {
 
 // SmartRecommendationPrompt 智能推荐提示词
 func (p *PromptTemplates) SmartRecommendationPrompt() string {
-	return `请根据用户的饮食记录和健康档案，提供以下智能推荐：
-
-1. **饮食模式分析**：分析用户的饮食习惯和营养摄入情况
-2. **营养缺口识别**：识别用户可能存在的营养不足
-3. **个性化推荐**：
-   - 推荐3-5种适合的食物或菜品
-   - 推荐2-3种需要减少或避免的食物
-   - 推荐1-2种营养补充方案
-4. **健康建议**：提供3-4条具体的健康改善建议
-5. **长期规划**：提供1-2条长期健康管理建议
+	return `请根据用户的饮食记录和健康档案，提供个性化的饮食推荐。
 
 **严格要求：**
 1. 只返回JSON格式，不能有任何解释文字
 2. 不能使用markdown代码块标记
-3. 每个建议不超过50字
-4. 推荐的食物要具体明确
-5. 所有文本内容简洁明了，避免冗长描述
+3. 推荐菜品要具体明确，包含完整的营养信息
+4. 所有文本内容必须使用中文，包括菜品名称、推荐理由、健康建议等
+5. 数字后不能有单位（如45g改为45）
+6. 必须使用英文双引号和逗号
+7. 菜品名称使用常见的中文菜名
+8. 推荐理由要具体且符合中文表达习惯
+9. 健康建议要实用且易于理解
 
 **正确格式：**
 
 {
-  "diet_pattern_analysis": "饮食模式分析",
-  "nutrition_gaps": ["营养缺口1", "营养缺口2"],
-  "recommended_foods": ["推荐食物1", "推荐食物2", "推荐食物3"],
-  "foods_to_avoid": ["避免食物1", "避免食物2"],
-  "supplement_recommendations": ["补充方案1", "补充方案2"],
-  "health_advice": ["健康建议1", "健康建议2", "健康建议3"],
-  "long_term_planning": ["长期规划1", "长期规划2"]
+  "recommendations": [
+    {
+      "id": 1,
+      "name": "清蒸鲈鱼",
+      "type": "荤菜",
+      "reason": "富含优质蛋白质，脂肪含量低，适合减重期间食用",
+      "calories": 200,
+      "health_score": 85,
+      "ingredients": ["鲈鱼", "姜丝", "葱丝", "蒸鱼豉油"]
+    }
+  ],
+  "nutrition": {
+    "total_calories": 800,
+    "protein": 45,
+    "carbs": 60,
+    "fat": 25,
+    "fiber": 12
+  },
+  "health_score": 85,
+  "tips": ["建议多喝水", "增加蔬菜摄入", "控制盐分摄入"]
 }`
 }
 

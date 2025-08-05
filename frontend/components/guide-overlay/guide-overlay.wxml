@@ -1,0 +1,57 @@
+<view class="guide-overlay" wx:if="{{visible}}">
+  <!-- 遮罩层 - 使用四个遮罩区域创建孔洞效果 -->
+  <view class="overlay-background"></view>
+  
+  <!-- 上方遮罩 -->
+  <view class="mask-top" style="height: {{guideSteps[currentStep].position.top}};"></view>
+  
+  <!-- 下方遮罩 -->
+  <view class="mask-bottom" style="top: calc({{guideSteps[currentStep].position.top}} + {{guideSteps[currentStep].position.height}}); height: calc(100vh - {{guideSteps[currentStep].position.top}} - {{guideSteps[currentStep].position.height}});"></view>
+  
+  <!-- 左侧遮罩 -->
+  <view class="mask-left" style="top: {{guideSteps[currentStep].position.top}}; height: {{guideSteps[currentStep].position.height}}; width: {{guideSteps[currentStep].position.left}};"></view>
+  
+  <!-- 右侧遮罩 -->
+  <view class="mask-right" style="top: {{guideSteps[currentStep].position.top}}; height: {{guideSteps[currentStep].position.height}}; left: calc({{guideSteps[currentStep].position.left}} + {{guideSteps[currentStep].position.width}}); width: calc(100vw - {{guideSteps[currentStep].position.left}} - {{guideSteps[currentStep].position.width}});"></view>
+  
+  <!-- 高亮区域 -->
+  <view 
+    class="highlight-area" 
+    style="top: {{guideSteps[currentStep].position.top}}; left: {{guideSteps[currentStep].position.left}}; width: {{guideSteps[currentStep].position.width}}; height: {{guideSteps[currentStep].position.height}};"
+    bindtap="onHighlightClick">
+    <view class="highlight-border"></view>
+  </view>
+  
+  <!-- 引导提示框 -->
+  <view class="guide-tooltip" data-step="{{currentStep}}" style="top: {{guideSteps[currentStep].position.top}}; left: {{guideSteps[currentStep].position.left}};">
+    <view class="tooltip-content">
+      <view class="tooltip-title">{{guideSteps[currentStep].title}}</view>
+      <view class="tooltip-description">{{guideSteps[currentStep].description}}</view>
+      <!-- 按钮组放在提示框内 -->
+      <view class="tooltip-actions">
+        <button class="tooltip-btn prev-btn" wx:if="{{currentStep > 0}}" bindtap="prevStep">上一步</button>
+        <button class="tooltip-btn next-btn" bindtap="nextStep">
+          {{currentStep === guideSteps.length - 1 ? '完成' : '下一步'}}
+        </button>
+      </view>
+    </view>
+    <view class="tooltip-arrow"></view>
+  </view>
+  
+  <!-- 底部进度指示器 -->
+  <view class="guide-progress">
+    <view class="step-dots">
+      <view 
+        class="step-dot {{index === currentStep ? 'active' : ''}}" 
+        wx:for="{{guideSteps}}" 
+        wx:key="index">
+      </view>
+    </view>
+    <view class="step-text">{{currentStep + 1}} / {{guideSteps.length}}</view>
+  </view>
+  
+  <!-- 跳过按钮 - 页面最下方 -->
+  <view class="skip-guide-btn" bindtap="skipGuide">
+    <text>跳过引导</text>
+  </view>
+</view> 
