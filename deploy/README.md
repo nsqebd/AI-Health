@@ -1,168 +1,352 @@
-# AI健康助手部署指南
+# AI健康后端部署指南
 
-## 部署信息
+本文档详细说明了如何将AI健康后端服务部署到服务器上，支持外部网络访问。
 
-### 域名和端口
-- **域名**: `libiyi-sc.wepie.com`
-- **程序端口**: `9000`
-- **访问地址**: `https://libiyi-sc.wepie.com`
+## 系统要求
 
-### 服务器环境
+- **操作系统**: Ubuntu 18.04+ / CentOS 7+ / RHEL 7+
 - **Go版本**: 1.24.5
-- **Python版本**: 3.12.11
-- **数据库**: MySQL 8.0
+- **内存**: 最少2GB，推荐4GB+
+- **磁盘**: 最少10GB可用空间
+- **网络**: 支持80和443端口访问
+- **域名**: libiyi-sc.wepie.com（已配置DNS解析）
 
-### 数据库连接
-- **内网地址**: `pc-bp13v2788pv3fa00d.rwlb.rds.aliyuncs.com:3306`
-- **库名**: `libiyi`
-- **账号**: `libiyi`
-- **密码**: `a!T6MsnUwPNLL&z8`
+## 部署脚本说明
+
+### 1. quick-deploy.sh（推荐）
+一键部署脚本，自动完成所有步骤：
+- 安装系统依赖
+- 部署后端应用
+- 自动配置SSL证书
+- 执行健康检查
+
+### 2. install-dependencies.sh
+系统依赖安装脚本，自动安装：
+- Go 1.24.5
+- Nginx
+- Git, Curl, Wget等基础工具
+- 防火墙配置
+- 系统用户创建
+
+### 3. deploy.sh
+主要部署脚本，包含：
+- 环境检查
+- 代码部署
+- 应用编译
+- systemd服务配置
+- Nginx反向代理配置
+- 防火墙配置
+- 健康检查
+
+### 4. setup-api-key.sh
+API密钥配置脚本：
+- 从本机环境变量自动获取API密钥
+- 手动输入API密钥
+- 更新systemd服务配置
+
+### 5. update.sh
+应用更新脚本，包含：
+- 自动备份当前版本
+- 代码更新
+- 重新编译
+- 健康检查和自动回滚
+
+### 6. ssl-setup.sh
+SSL证书配置脚本，支持：
+- Let's Encrypt自动证书
+- 手动SSL证书配置
+- 证书自动续期
+
+### 7. check-status.sh
+服务状态检查脚本：
+- 全面检查服务运行状态
+- 系统资源监控
+- 数据库和Redis连接检查
 
 ## 部署步骤
 
-### 1. 环境准备
+### 第一步：准备服务器环境
 
-确保服务器已安装以下软件：
-- Docker
-- Docker Compose
-- Git
-
-### 2. 代码拉取
-
+1. **登录服务器**
 ```bash
-# 通过跳板机访问服务器
-# 拉取代码
-git clone <仓库地址>
-cd ai-health
+ssh root@your-server-ip
 ```
 
-### 3. 配置SSL证书
-
-将SSL证书文件放置在 `deploy/ssl/` 目录下：
-- `cert.pem` - SSL证书
-- `key.pem` - SSL私钥
-
-如果没有证书，部署脚本会自动生成自签名证书（仅用于测试）。
-
-### 4. 执行部署
-
+2. **上传项目代码**
 ```bash
-cd deploy
-./deploy.sh
+# 将整个项目目录上传到服务器
+scp -r /path/to/ai-health root@your-server-ip:/tmp/
 ```
 
-### 5. 验证部署
+3. **进入项目目录**
+```bash
+cd /tmp/ai-health
+```
 
-部署完成后，访问以下地址验证：
+### 第二步：一键部署（推荐）
 
-- **主页面**: https://libiyi-sc.wepie.com
-- **API健康检查**: https://libiyi-sc.wepie.com/api/v1/health
-- **API文档**: https://libiyi-sc.wepie.com/api/v1
+```bash
+# 给脚本执行权限
+chmod +x deploy/quick-deploy.sh
+
+# 运行一键部署脚本
+sudo ./deploy/quick-deploy.sh
+```
+
+**注意**：一键部署会自动完成所有步骤，包括：
+- 安装系统依赖
+- 部署应用
+- 自动配置SSL证书
+- 执行健康检查
+
+### 第三步：配置API密钥
+
+如果一键部署后需要配置API密钥：
+```bash
+# 从本机环境变量自动获取API密钥
+sudo ./deploy/setup-api-key.sh
+```
+
+### 第三步：配置环境变量
+
+1. **设置AI API密钥**
+```bash
+# 方法1：从本机环境变量自动获取（推荐）
+sudo ./deploy/setup-api-key.sh
+
+# 方法2：手动设置
+export DASHSCOPE_API_KEY="your_api_key_here"
+```
+
+2. **编辑环境配置文件（可选）**
+```bash
+vim /opt/ai-health/config/.env
+```
+
+默认配置（已预设数据库密码）：
+```env
+# 数据库配置
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=lby-2002
+DB_NAME=myai_db
+DB_CHARSET=utf8mb4
+
+# Redis配置
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+
+# 服务器配置
+PORT=8080
+GIN_MODE=release
+```
+
+### 第四步：部署应用
+
+```bash
+# 给脚本执行权限
+chmod +x deploy/deploy.sh
+
+# 运行部署脚本
+sudo ./deploy/deploy.sh
+```
+
+### 第五步：配置SSL证书（可选）
+
+```bash
+# 给脚本执行权限
+chmod +x deploy/ssl-setup.sh
+
+# 运行SSL配置脚本
+sudo ./deploy/ssl-setup.sh
+```
+
+**注意**：一键部署脚本会自动配置Let's Encrypt SSL证书，无需手动操作。
 
 ## 服务管理
 
 ### 查看服务状态
 ```bash
-docker-compose ps
+systemctl status ai-health-backend
 ```
 
-### 查看日志
+### 启动服务
 ```bash
-# 查看所有服务日志
-docker-compose logs
-
-# 查看特定服务日志
-docker-compose logs ai-health-backend
-docker-compose logs nginx
-docker-compose logs redis
-```
-
-### 重启服务
-```bash
-# 重启所有服务
-docker-compose restart
-
-# 重启特定服务
-docker-compose restart ai-health-backend
+systemctl start ai-health-backend
 ```
 
 ### 停止服务
 ```bash
-docker-compose down
+systemctl stop ai-health-backend
 ```
 
-### 更新部署
+### 重启服务
 ```bash
-# 拉取最新代码
-git pull
-
-# 重新部署
-./deploy.sh
+systemctl restart ai-health-backend
 ```
 
-## 配置文件说明
-
-### config.prod.yaml
-生产环境配置文件，包含：
-- 数据库连接信息
-- Redis配置
-- AI服务配置
-- 域名配置
-- 日志配置
-- 安全配置
-
-### nginx.conf
-Nginx反向代理配置，包含：
-- SSL配置
-- API代理
-- WebSocket支持
-- 安全头设置
-- Gzip压缩
-
-### docker-compose.yml
-Docker Compose编排文件，包含：
-- 后端服务
-- Redis服务
-- Nginx服务
-- 网络配置
-- 数据卷配置
-
-## 故障排查
-
-### 1. 服务无法启动
+### 查看日志
 ```bash
-# 查看详细错误日志
-docker-compose logs ai-health-backend
+# 查看实时日志
+journalctl -u ai-health-backend -f
 
-# 检查端口占用
-netstat -tlnp | grep 9000
+# 查看最近的日志
+journalctl -u ai-health-backend -n 100
 ```
 
-### 2. 数据库连接失败
-- 检查数据库连接信息是否正确
-- 确认网络连通性
-- 检查防火墙设置
+### 查看Nginx状态
+```bash
+systemctl status nginx
+nginx -t  # 测试配置
+```
 
-### 3. SSL证书问题
-- 确认证书文件存在且有效
-- 检查证书域名是否匹配
-- 联系运维获取正确的SSL证书
+## 应用更新
 
-### 4. 域名无法访问
-- 确认DNS解析正确
-- 检查Nginx配置
-- 联系运维确认域名配置
+当需要更新应用时，使用更新脚本：
 
-## 联系信息
+```bash
+# 给脚本执行权限
+chmod +x deploy/update.sh
 
-- **运维**: 武宜帅
-- **WebSocket/WSS协议**: 联系运维配置
-- **静态页面/其他端口**: 联系运维新增域名配置
+# 运行更新脚本
+sudo ./deploy/update.sh
+```
 
-## 注意事项
+更新脚本会自动：
+1. 备份当前版本
+2. 更新代码
+3. 重新编译
+4. 健康检查
+5. 失败时自动回滚
 
-1. **安全**: 生产环境请使用正式的SSL证书
-2. **备份**: 定期备份数据库和配置文件
-3. **监控**: 建议配置应用监控和告警
-4. **日志**: 定期清理日志文件，避免磁盘空间不足
-5. **更新**: 定期更新依赖包和安全补丁 
+## 监控和维护
+
+### 健康检查
+```bash
+# 检查服务状态
+curl -f http://localhost:8080/
+
+# 检查端口监听
+netstat -tlnp | grep :8080
+
+# 检查Nginx状态
+curl -f http://libiyi-sc.wepie.com/
+```
+
+### 日志监控
+```bash
+# 应用日志
+tail -f /var/log/ai-health-backend.log
+
+# Nginx访问日志
+tail -f /var/log/nginx/libiyi-sc.wepie.com.access.log
+
+# Nginx错误日志
+tail -f /var/log/nginx/libiyi-sc.wepie.com.error.log
+```
+
+### 性能监控
+```bash
+# 查看系统资源使用
+htop
+df -h
+free -h
+
+# 查看网络连接
+netstat -an | grep :8080
+```
+
+## 故障排除
+
+### 常见问题
+
+1. **服务启动失败**
+   - 检查配置文件：`/opt/ai-health/config/.env`
+   - 检查数据库连接
+   - 查看日志：`journalctl -u ai-health-backend`
+
+2. **Nginx配置错误**
+   - 测试配置：`nginx -t`
+   - 检查语法错误
+   - 查看错误日志
+
+3. **SSL证书问题**
+   - 检查证书状态：`certbot certificates`
+   - 手动续期：`certbot renew`
+   - 查看续期日志：`tail -f /var/log/ssl-renew.log`
+
+4. **端口被占用**
+   - 检查端口占用：`netstat -tlnp | grep :8080`
+   - 停止冲突服务
+   - 修改配置文件中的端口
+
+### 回滚操作
+
+如果更新后出现问题，可以手动回滚：
+
+```bash
+# 停止服务
+systemctl stop ai-health-backend
+
+# 恢复备份
+cp /opt/ai-health/backup/update_backup_YYYYMMDD_HHMMSS /opt/ai-health/ai-health-backend
+
+# 启动服务
+systemctl start ai-health-backend
+```
+
+## 安全建议
+
+1. **防火墙配置**
+   - 只开放必要端口（22, 80, 443）
+   - 使用强密码
+   - 定期更新系统
+
+2. **SSL证书**
+   - 使用Let's Encrypt自动续期
+   - 定期检查证书状态
+   - 配置HSTS安全头
+
+3. **应用安全**
+   - 定期更新应用
+   - 监控异常访问
+   - 备份重要数据
+
+4. **数据库安全**
+   - 使用强密码
+   - 限制数据库访问IP
+   - 定期备份数据
+
+## 备份策略
+
+### 自动备份
+- 应用代码：每次更新时自动备份
+- 配置文件：部署时备份
+- 数据库：建议配置定时备份
+
+### 手动备份
+```bash
+# 备份应用
+cp -r /opt/ai-health /backup/ai-health-$(date +%Y%m%d)
+
+# 备份数据库
+mysqldump -u root -p myai_db > /backup/myai_db-$(date +%Y%m%d).sql
+
+# 备份配置文件
+cp /opt/ai-health/config/.env /backup/env-$(date +%Y%m%d)
+```
+
+## 联系支持
+
+如果在部署过程中遇到问题，请：
+1. 查看相关日志文件
+2. 检查配置文件
+3. 确认网络和防火墙设置
+4. 联系技术支持
+
+---
+
+**注意**: 请确保在生产环境中使用前充分测试所有配置。 
