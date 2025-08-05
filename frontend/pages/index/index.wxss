@@ -311,14 +311,19 @@
 .health-overview-section {
   width: 100%;
   margin-top: 40rpx; /* 增加与上方核心功能的距离 */
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); /* 为整个区域添加背景 */
+  border-radius: 14rpx; /* 为整个区域添加圆角 */
+  box-shadow: 0 3rpx 12rpx rgba(0, 0, 0, 0.06); /* 为整个区域添加阴影 */
+  border: 1rpx solid #dee2e6; /* 为整个区域添加边框 */
+  overflow: hidden; /* 确保圆角效果 */
 }
 
 .overview-card {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); /* 今日健康背景色 */
-  border-radius: 14rpx; /* 减小圆角 */
-  padding: 16rpx; /* 减小内边距 */
-  box-shadow: 0 3rpx 12rpx rgba(0, 0, 0, 0.06); /* 减小阴影 */
-  border: 1rpx solid #dee2e6; /* 减小边框 */
+  background: transparent; /* 移除背景，与标题共用背景 */
+  border-radius: 0; /* 移除圆角，使用父容器圆角 */
+  padding: 8rpx 16rpx 16rpx 16rpx; /* 减少顶部内边距，保持左右底部内边距 */
+  box-shadow: none; /* 移除阴影 */
+  border: none; /* 移除边框，使用父容器边框 */
   position: relative;
   overflow: hidden;
 }
@@ -330,26 +335,44 @@
   display: flex;
   justify-content: center; /* 居中对齐 */
   align-items: center;
-  margin-bottom: 8rpx; /* 标题与内容卡片的间距 */
-  padding: 8rpx 0; /* 标题内边距 */
+  padding: 12rpx 24rpx; /* 减少标题上下内边距 */
+  background: transparent; /* 移除独立背景，使用父容器背景 */
+  border-radius: 0; /* 移除圆角，使用父容器圆角 */
+  border: none; /* 移除边框，使用父容器边框 */
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0; /* 移除底部间距，与下方内容合并 */
+}
+
+.bulletin-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3rpx;
+  background: linear-gradient(90deg, #4caf50, #66bb6a, #4caf50);
 }
 
 .bulletin-title-container {
   display: flex;
   align-items: center;
-  gap: 10rpx; /* 减小间距 */
+  gap: 12rpx; /* 增加间距 */
+  position: relative;
+  z-index: 1;
 }
 
 .bulletin-icon {
-  font-size: 28rpx; /* 减小图标 */
-  filter: drop-shadow(0 1rpx 2rpx rgba(0, 0, 0, 0.1)); /* 减小阴影 */
+  font-size: 32rpx; /* 增大图标 */
+  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.15)); /* 增强阴影 */
 }
 
 .bulletin-title {
-  font-size: 28rpx; /* 减小标题字体 */
-  font-weight: 600; /* 减小字重 */
-  color: #495057;
-  letter-spacing: 0.5rpx; /* 减小字间距 */
+  font-size: 30rpx; /* 增大标题字体 */
+  font-weight: 700; /* 增强字重 */
+  color: #2e7d32; /* 使用绿色主题色 */
+  letter-spacing: 1rpx; /* 增加字间距 */
+  text-shadow: 0 1rpx 2rpx rgba(255, 255, 255, 0.8); /* 添加文字阴影 */
 }
 
 
@@ -369,7 +392,7 @@
   display: flex;
   flex-direction: column;
   gap: 10rpx; /* 内容间距 */
-  padding-top: 0; /* 内容区域不需要顶部内边距 */
+  padding-top: 0; /* 移除顶部内边距，让标题和内容更紧密 */
 }
 
 .overview-row {
@@ -618,16 +641,16 @@
   }
   
   .bulletin-header {
-    margin-bottom: 10rpx; /* 移动端标题与内容卡片的间距 */
-    padding: 6rpx 0; /* 移动端标题内边距 */
+    margin-bottom: 0; /* 移动端移除底部间距，与下方内容合并 */
+    padding: 10rpx 18rpx; /* 移动端减少标题上下内边距 */
   }
   
   .bulletin-title {
-    font-size: 24rpx; /* 移动端进一步减少标题字体 */
+    font-size: 26rpx; /* 移动端标题字体 */
   }
   
   .bulletin-icon {
-    font-size: 24rpx; /* 移动端进一步减少图标字体 */
+    font-size: 26rpx; /* 移动端图标字体 */
   }
   
 
