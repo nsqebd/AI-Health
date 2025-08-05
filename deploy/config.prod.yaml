@@ -1,0 +1,46 @@
+# 生产环境配置
+server:
+  port: 9000
+  host: "0.0.0.0"
+
+database:
+  host: "pc-bp13v2788pv3fa00d.rwlb.rds.aliyuncs.com"
+  port: 3306
+  username: "libiyi"
+  password: "a!T6MsnUwPNLL&z8"
+  database: "libiyi"
+  charset: "utf8mb4"
+  parse_time: true
+  loc: "Local"
+
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  db: 0
+
+ai:
+  # AI服务配置
+  timeout: 30
+  max_retries: 3
+  pool_size: 10
+
+# 域名配置
+domain:
+  base_url: "https://libiyi-sc.wepie.com"
+  api_prefix: "/api/v1"
+
+# 日志配置
+log:
+  level: "info"
+  file: "/var/log/ai-health/app.log"
+  max_size: 100
+  max_age: 30
+  max_backups: 10
+
+# 安全配置
+security:
+  jwt_secret: "your-jwt-secret-key-here"
+  cors_origins:
+    - "https://libiyi-sc.wepie.com"
+    - "https://*.wepie.com" 
