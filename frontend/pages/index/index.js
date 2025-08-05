@@ -75,6 +75,12 @@ Page({
     guideStep: 0
   },
 
+  // 定时器ID存储
+  greetingTimer: null,
+  tipsTimer: null,
+  firstLoginTimer: null,
+  guideTimer: null,
+
   onLoad: function (options) {
     console.log('Index page loaded');
     
@@ -153,7 +159,7 @@ Page({
         wx.setStorageSync('hasVisited', true);
         
         // 2秒后自动弹出聊天窗口
-        setTimeout(() => {
+        this.firstLoginTimer = setTimeout(() => {
           this.showChatPopup();
         }, 2000);
       }
@@ -177,7 +183,12 @@ Page({
 
   // 开始问候语轮播
   startGreetingRotation: function() {
-    setInterval(() => {
+    // 清理之前的定时器
+    if (this.greetingTimer) {
+      clearInterval(this.greetingTimer);
+    }
+    
+    this.greetingTimer = setInterval(() => {
       const nextIndex = (this.data.greetingIndex + 1) % this.data.greetings.length;
       this.setData({
         greetingIndex: nextIndex,
@@ -188,7 +199,12 @@ Page({
 
   // 开始健康小tips轮播
   startTipsRotation: function() {
-    setInterval(() => {
+    // 清理之前的定时器
+    if (this.tipsTimer) {
+      clearInterval(this.tipsTimer);
+    }
+    
+    this.tipsTimer = setInterval(() => {
       const nextIndex = (this.data.tipIndex + 1) % this.data.healthTips.length;
       this.setData({
         tipIndex: nextIndex,
@@ -678,7 +694,7 @@ Page({
     const guideCompleted = wx.getStorageSync('guideCompleted');
     if (!guideCompleted) {
       // 延迟显示引导，确保页面完全加载
-      setTimeout(() => {
+      this.guideTimer = setTimeout(() => {
         this.setData({
           showGuide: true
         });
@@ -692,5 +708,35 @@ Page({
       showGuide: false
     });
     console.log('引导完成');
+  },
+
+  // 页面隐藏时清理定时器
+  onHide: function() {
+    this.clearTimers();
+  },
+
+  // 页面卸载时清理定时器
+  onUnload: function() {
+    this.clearTimers();
+  },
+
+  // 清理所有定时器
+  clearTimers: function() {
+    if (this.greetingTimer) {
+      clearInterval(this.greetingTimer);
+      this.greetingTimer = null;
+    }
+    if (this.tipsTimer) {
+      clearInterval(this.tipsTimer);
+      this.tipsTimer = null;
+    }
+    if (this.firstLoginTimer) {
+      clearTimeout(this.firstLoginTimer);
+      this.firstLoginTimer = null;
+    }
+    if (this.guideTimer) {
+      clearTimeout(this.guideTimer);
+      this.guideTimer = null;
+    }
   }
 }); 

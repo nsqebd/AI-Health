@@ -19,8 +19,9 @@ import (
 // AIService AI服务
 type AIService struct {
 	config      *config.AIConfig
-	client      *http.Client // 添加HTTP客户端
-	videoClient *http.Client // 视频分析专用客户端，使用更长的超时时间
+	client      *http.Client      // 添加HTTP客户端
+	videoClient *http.Client      // 视频分析专用客户端，使用更长的超时时间
+	pool        *AIConnectionPool // AI连接池
 }
 
 // NewAIService 创建AI服务
@@ -49,10 +50,23 @@ func NewAIService(cfg *config.AIConfig) *AIService {
 		},
 	}
 
+	// 创建AI连接池
+	poolConfig := PoolConfig{
+		MaxConnections:    50,                // 最大连接数
+		MaxConcurrentReqs: 20,                // 最大并发请求数
+		ConnectionTimeout: 30 * time.Second,  // 连接超时时间
+		RequestTimeout:    120 * time.Second, // 请求超时时间
+		RateLimit:         10.0,              // 每秒10个请求
+		BurstLimit:        20,                // 突发20个请求
+	}
+
+	pool := NewAIConnectionPool(poolConfig)
+
 	return &AIService{
 		config:      cfg,
 		client:      client,
 		videoClient: videoClient,
+		pool:        pool,
 	}
 }
 
@@ -138,6 +152,26 @@ func (s *AIService) GenerateResponse(userMessage string, context []string, media
 			return "", fmt.Errorf("媒体数据验证失败: %v", err)
 		}
 	}
+
+	// 从连接池获取连接
+	connConfig := &AIConfig{
+		BaseURL:     s.config.BaseURL,
+		APIKey:      s.config.APIKey,
+		Model:       s.config.Model,
+		MaxTokens:   s.config.MaxTokens,
+		Temperature: s.config.Temperature,
+	}
+
+	conn, err := s.pool.AcquireConnection(connConfig)
+	if err != nil {
+		log.Error = fmt.Sprintf("获取连接失败: %v", err)
+		log.Status = "error"
+		log.Duration = time.Since(startTime).Milliseconds()
+		s.writeAILog(log)
+		s.pool.RecordRequest(false, time.Since(startTime))
+		return "", fmt.Errorf("获取连接失败: %v", err)
+	}
+	defer s.pool.ReleaseConnection(conn)
 
 	// 构建消息列表
 	var messages []OpenAIMessage
@@ -301,6 +335,9 @@ func (s *AIService) GenerateResponse(userMessage string, context []string, media
 	log.Status = "success"
 	log.Duration = time.Since(startTime).Milliseconds()
 	s.writeAILog(log)
+
+	// 记录连接池统计
+	s.pool.RecordRequest(true, time.Since(startTime))
 
 	return aiResponse, nil
 }
@@ -1085,4 +1122,12 @@ func (s *AIService) isValidBase64(str string) bool {
 	}
 
 	return true
+}
+
+// GetPoolStats 获取连接池统计信息
+func (s *AIService) GetPoolStats() *PoolStats {
+	if s.pool != nil {
+		return s.pool.GetStats()
+	}
+	return &PoolStats{}
 }

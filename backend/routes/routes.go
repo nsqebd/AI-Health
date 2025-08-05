@@ -31,6 +31,9 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB, aiService *services.AIService, user
 	videoService := services.NewExerciseVideoService(db)
 	videoHandler := handlers.NewExerciseVideoHandler(videoService)
 
+	// 创建AI连接池处理器
+	aiPoolHandler := handlers.NewAIPoolHandler(aiService)
+
 	// API v1 路由组
 	v1 := r.Group("/api/v1")
 	{
@@ -135,6 +138,15 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB, aiService *services.AIService, user
 			dishes.POST("/recommendations", imageHandler.CreateDailyRecommendation)
 			dishes.PUT("/recommendations/:id", imageHandler.UpdateDailyRecommendation)
 			dishes.DELETE("/recommendations/:id", imageHandler.DeleteDailyRecommendation)
+		}
+
+		// AI连接池监控路由
+		pool := v1.Group("/pool")
+		{
+			pool.GET("/stats", aiPoolHandler.GetPoolStats)
+			pool.GET("/status", aiPoolHandler.GetPoolStatus)
+			pool.GET("/config", aiPoolHandler.GetPoolConfig)
+			pool.POST("/reset-stats", aiPoolHandler.ResetPoolStats)
 		}
 	}
 }

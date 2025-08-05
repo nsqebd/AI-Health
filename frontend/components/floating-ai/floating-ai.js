@@ -52,12 +52,12 @@ Component({
     // 初始化组件
     initComponent() {
       // 首次显示提示
-      setTimeout(() => {
+      this.tipTimer = setTimeout(() => {
         this.setData({
           showTip: true
         })
         
-        setTimeout(() => {
+        this.hideTipTimer = setTimeout(() => {
           this.setData({
             showTip: false
           })
@@ -296,6 +296,14 @@ Component({
       if (this.data.longPressTimer) {
         clearTimeout(this.data.longPressTimer)
         this.data.longPressTimer = null
+      }
+      if (this.tipTimer) {
+        clearTimeout(this.tipTimer)
+        this.tipTimer = null
+      }
+      if (this.hideTipTimer) {
+        clearTimeout(this.hideTipTimer)
+        this.hideTipTimer = null
       }
     },
 

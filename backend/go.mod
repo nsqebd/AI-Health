@@ -1,6 +1,8 @@
 module myai-backend
 
-go 1.21
+go 1.23.0
+
+toolchain go1.23.11
 
 require (
 	github.com/gin-contrib/cors v1.4.0
@@ -40,6 +42,7 @@ require (
 	golang.org/x/net v0.27.0 // indirect
 	golang.org/x/sys v0.22.0 // indirect
 	golang.org/x/text v0.16.0 // indirect
+	golang.org/x/time v0.12.0 // indirect
 	google.golang.org/protobuf v1.30.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
