@@ -18,8 +18,9 @@ SERVICE_NAME="ai-health-backend"
 DOMAIN="libiyi-sc.wepie.com"
 
 # Git配置 - 请修改为您的GitLab仓库地址
-GIT_REPO="https://gitlab.com/your-username/ai-health.git"
-GIT_BRANCH="main"
+GIT_REPO="git@git.17zjh.com:summercamp202507/tianruijie/ai-health.git"
+GIT_BRANCH="master"
+GIT_WORK_DIR="$HOME/ai-health"
 
 # 日志函数
 log_info() {
@@ -70,18 +71,17 @@ backup_project() {
 pull_code() {
     log_info "从GitLab拉取代码..."
     
-    if [[ -d "$PROJECT_DIR" ]]; then
+    if [[ -d "$GIT_WORK_DIR" ]]; then
         # 更新现有代码
-        cd "$PROJECT_DIR"
+        cd "$GIT_WORK_DIR"
         git fetch origin
         git reset --hard origin/$GIT_BRANCH
         log_success "代码已更新"
     else
         # 克隆新代码
-        mkdir -p "$PROJECT_DIR"
-        cd "$PROJECT_DIR"
-        git clone -b $GIT_BRANCH $GIT_REPO .
-        log_success "代码已克隆"
+        cd "$HOME"
+        git clone -b $GIT_BRANCH $GIT_REPO ai-health
+        log_success "代码已克隆到 $GIT_WORK_DIR"
     fi
 }
 
@@ -89,7 +89,7 @@ pull_code() {
 build_app() {
     log_info "编译Go应用..."
     
-    cd "$PROJECT_DIR/backend"
+    cd "$GIT_WORK_DIR/backend"
     
     # 设置Go环境
     export GOROOT=/usr/local/go
@@ -207,6 +207,7 @@ health_check() {
 show_info() {
     echo
     echo "=== 部署完成 ==="
+    echo "Git工作目录: $GIT_WORK_DIR"
     echo "项目目录: $PROJECT_DIR"
     echo "服务名称: $SERVICE_NAME"
     echo "访问地址: http://$DOMAIN"
