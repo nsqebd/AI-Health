@@ -296,11 +296,8 @@ const chatAPI = {
   // 获取会话列表
   async getSessions(userID, limit = 20, offset = 0) {
     try {
-      const response = await request.get(API.chat.getSessions, {
-        user_id: userID,
-        limit: limit,
-        offset: offset
-      })
+      const url = `${API.chat.getSessions}?user_id=${encodeURIComponent(userID)}&limit=${limit}&offset=${offset}`
+      const response = await request.get(url)
       return response
     } catch (error) {
       console.error('获取会话列表失败:', error)
@@ -311,9 +308,8 @@ const chatAPI = {
   // 获取活跃会话（1小时内有对话的会话）
   async getActiveSession(userID) {
     try {
-      const response = await request.get(API.chat.activeSession, {
-        user_id: userID
-      })
+      const url = `${API.chat.activeSession}?user_id=${encodeURIComponent(userID)}`
+      const response = await request.get(url)
       return response
     } catch (error) {
       console.error('获取活跃会话失败:', error)
@@ -324,12 +320,8 @@ const chatAPI = {
   // 获取会话消息
   async getMessages(sessionID, userID, limit = 50, offset = 0) {
     try {
-      const response = await request.get(API.chat.getMessages, {
-        session_id: sessionID,
-        user_id: userID,
-        limit: limit,
-        offset: offset
-      })
+      const url = `${API.chat.getMessages}?session_id=${encodeURIComponent(sessionID)}&user_id=${encodeURIComponent(userID)}&limit=${limit}&offset=${offset}`
+      const response = await request.get(url)
       return response
     } catch (error) {
       console.error('获取会话消息失败:', error)
@@ -606,9 +598,8 @@ const usageStatsAPI = {
   // 获取使用统计
   async getUsageStats(userID) {
     try {
-      const response = await request.post(API.usageStats.get, {
-        user_id: userID
-      })
+      const url = `${API.usageStats.get}?user_id=${encodeURIComponent(userID)}`
+      const response = await request.get(url)
       return response
     } catch (error) {
       console.error('获取使用统计失败:', error)

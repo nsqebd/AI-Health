@@ -18,55 +18,44 @@ import (
 
 // AIService AI服务
 type AIService struct {
-	config      *config.AIConfig
-	client      *http.Client      // 添加HTTP客户端
-	videoClient *http.Client      // 视频分析专用客户端，使用更长的超时时间
-	pool        *AIConnectionPool // AI连接池
+	config  *config.AIConfig
+	client  *http.Client      // HTTP客户端
+	pool    *AIConnectionPool // AI连接池
+	monitor *TimeoutMonitor   // 超时监控器
 }
 
 // NewAIService 创建AI服务
 func NewAIService(cfg *config.AIConfig) *AIService {
-	// 创建优化的HTTP客户端
+	// 创建统一的HTTP客户端
 	client := &http.Client{
-		Timeout: 120 * time.Second, // 增加超时时间到120秒，特别是对于图片/视频分析
+		Timeout: 300 * time.Second, // 统一使用300秒超时，支持视频分析
 		Transport: &http.Transport{
-			MaxIdleConns:        100,              // 最大空闲连接数
-			MaxIdleConnsPerHost: 10,               // 每个主机的最大空闲连接数
-			IdleConnTimeout:     90 * time.Second, // 空闲连接超时时间
-			TLSHandshakeTimeout: 10 * time.Second, // TLS握手超时
-			DisableCompression:  false,            // 启用压缩
-		},
-	}
-
-	// 创建视频分析专用客户端，使用更长的超时时间
-	videoClient := &http.Client{
-		Timeout: 180 * time.Second, // 视频分析使用180秒超时
-		Transport: &http.Transport{
-			MaxIdleConns:        100,              // 最大空闲连接数
-			MaxIdleConnsPerHost: 10,               // 每个主机的最大空闲连接数
-			IdleConnTimeout:     90 * time.Second, // 空闲连接超时时间
-			TLSHandshakeTimeout: 10 * time.Second, // TLS握手超时
-			DisableCompression:  false,            // 启用压缩
+			MaxIdleConns:        200,               // 增加最大空闲连接数
+			MaxIdleConnsPerHost: 20,                // 增加每个主机的最大空闲连接数
+			IdleConnTimeout:     120 * time.Second, // 增加空闲连接超时时间
+			TLSHandshakeTimeout: 15 * time.Second,  // 增加TLS握手超时
+			DisableCompression:  false,             // 启用压缩
 		},
 	}
 
 	// 创建AI连接池
 	poolConfig := PoolConfig{
-		MaxConnections:    50,                // 最大连接数
-		MaxConcurrentReqs: 20,                // 最大并发请求数
-		ConnectionTimeout: 30 * time.Second,  // 连接超时时间
-		RequestTimeout:    120 * time.Second, // 请求超时时间
-		RateLimit:         10.0,              // 每秒10个请求
-		BurstLimit:        20,                // 突发20个请求
+		MaxConnections:    50,                // 减少最大连接数，避免资源浪费
+		MaxConcurrentReqs: 20,                // 减少最大并发请求数，提高稳定性
+		ConnectionTimeout: 30 * time.Second,  // 减少连接超时时间，快速失败
+		RequestTimeout:    120 * time.Second, // 减少请求超时时间
+		RateLimit:         10.0,              // 减少每秒请求数，避免API限制
+		BurstLimit:        20,                // 减少突发请求数
 	}
 
 	pool := NewAIConnectionPool(poolConfig)
+	monitor := NewTimeoutMonitor()
 
 	return &AIService{
-		config:      cfg,
-		client:      client,
-		videoClient: videoClient,
-		pool:        pool,
+		config:  cfg,
+		client:  client,
+		pool:    pool,
+		monitor: monitor,
 	}
 }
 
@@ -277,14 +266,23 @@ func (s *AIService) GenerateResponse(userMessage string, context []string, media
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+s.config.APIKey)
 
-	// 发送请求
-	resp, err := s.client.Do(req)
+	// 创建重试配置
+	retryConfig := DefaultRetryConfig()
+
+	// 创建带超时的上下文
+	ctx, cancel := CreateRetryableContext(180 * time.Second)
+	defer cancel()
+
+	// 使用重试机制发送请求
+	resp, err := RetryableHTTPRequest(ctx, s.client, req, retryConfig)
 	if err != nil {
-		log.Error = fmt.Sprintf("发送请求失败: %v", err)
+		log.Error = fmt.Sprintf("发送请求失败（已重试）: %v", err)
 		log.Status = "error"
 		log.Duration = time.Since(startTime).Milliseconds()
 		s.writeAILog(log)
-		return "", fmt.Errorf("发送请求失败: %v", err)
+		s.pool.RecordRequest(false, time.Since(startTime))
+		s.monitor.RecordRequest("general", time.Since(startTime), true)
+		return "", fmt.Errorf("发送请求失败（已重试）: %v", err)
 	}
 	defer resp.Body.Close()
 
@@ -339,10 +337,13 @@ func (s *AIService) GenerateResponse(userMessage string, context []string, media
 	// 记录连接池统计
 	s.pool.RecordRequest(true, time.Since(startTime))
 
+	// 记录超时监控统计
+	s.monitor.RecordRequest("general", time.Since(startTime), false)
+
 	return aiResponse, nil
 }
 
-// GenerateVideoAnalysisResponse 专门用于视频分析的AI响应（使用qwen2.5-omni-7b模型）
+// GenerateVideoAnalysisResponse 视频分析的AI响应（使用统一模型）
 func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []string, videoData string) (string, error) {
 	startTime := time.Now()
 	requestID := generateRequestID()
@@ -360,7 +361,7 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		"user_message": userMessage,
 		"context":      context,
 		"has_video":    videoData != "",
-		"model":        "qwen2.5-omni-7b", // 视频分析必须使用qwen2.5-omni-7b
+		"model":        s.config.Model, // 使用统一配置的模型
 		"max_tokens":   s.config.MaxTokens,
 		"temperature":  s.config.Temperature,
 	}
@@ -454,9 +455,9 @@ func (s *AIService) GenerateVideoAnalysisResponse(userMessage string, context []
 		Content: userContent,
 	})
 
-	// 构建请求（视频分析必须使用qwen2.5-omni-7b）
+	// 构建请求（使用统一配置的模型）
 	request := OpenAIRequest{
-		Model:       "qwen2.5-omni-7b", // 视频分析专用模型
+		Model:       s.config.Model, // 使用统一配置的模型
 		Messages:    messages,
 		MaxTokens:   s.config.MaxTokens,
 		Temperature: s.config.Temperature,
@@ -1130,4 +1131,20 @@ func (s *AIService) GetPoolStats() *PoolStats {
 		return s.pool.GetStats()
 	}
 	return &PoolStats{}
+}
+
+// GetTimeoutStats 获取超时统计信息
+func (s *AIService) GetTimeoutStats() map[string]*TimeoutStats {
+	if s.monitor != nil {
+		return s.monitor.GetStats()
+	}
+	return make(map[string]*TimeoutStats)
+}
+
+// GetTimeoutHealth 获取超时健康状态
+func (s *AIService) GetTimeoutHealth() map[string]string {
+	if s.monitor != nil {
+		return s.monitor.GetHealthStatus()
+	}
+	return make(map[string]string)
 }

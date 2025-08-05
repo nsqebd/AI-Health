@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"net/http"
+
 	"myai-backend/services"
 	"myai-backend/utils"
 
@@ -22,64 +24,68 @@ func NewAIPoolHandler(aiService *services.AIService) *AIPoolHandler {
 // GetPoolStats 获取连接池统计信息
 func (h *AIPoolHandler) GetPoolStats(c *gin.Context) {
 	stats := h.aiService.GetPoolStats()
-
-	response := gin.H{
-		"pool_stats": stats,
-		"status":     "success",
-	}
-
-	utils.Success(c, response, "获取连接池统计成功")
+	utils.Success(c, stats, "连接池统计信息")
 }
 
-// GetPoolStatus 获取连接池状态
-func (h *AIPoolHandler) GetPoolStatus(c *gin.Context) {
-	stats := h.aiService.GetPoolStats()
-
-	// 计算连接池健康状态
-	healthStatus := "healthy"
-	if stats.CurrentLoad > 0.8 {
-		healthStatus = "warning"
-	}
-	if stats.CurrentLoad > 0.95 {
-		healthStatus = "critical"
-	}
-
-	response := gin.H{
-		"health_status":            healthStatus,
-		"current_load":             stats.CurrentLoad,
-		"peak_load":                stats.PeakLoad,
-		"total_requests":           stats.TotalRequests,
-		"success_rate":             float64(stats.SuccessfulRequests) / float64(stats.TotalRequests) * 100,
-		"average_response_time_ms": stats.AverageResponseTime.Milliseconds(),
-	}
-
-	utils.Success(c, response, "获取连接池状态成功")
+// GetTimeoutStats 获取超时统计信息
+func (h *AIPoolHandler) GetTimeoutStats(c *gin.Context) {
+	stats := h.aiService.GetTimeoutStats()
+	utils.Success(c, stats, "超时统计信息")
 }
 
-// ResetPoolStats 重置连接池统计信息
-func (h *AIPoolHandler) ResetPoolStats(c *gin.Context) {
-	// 这里可以添加重置统计信息的逻辑
-	// 目前连接池会自动重置，这里只是提供一个接口
-
-	response := gin.H{
-		"message": "统计信息将在下次监控周期重置",
-		"status":  "success",
-	}
-
-	utils.Success(c, response, "重置统计信息请求已接收")
+// GetTimeoutHealth 获取超时健康状态
+func (h *AIPoolHandler) GetTimeoutHealth(c *gin.Context) {
+	health := h.aiService.GetTimeoutHealth()
+	utils.Success(c, health, "超时健康状态")
 }
 
-// GetPoolConfig 获取连接池配置
-func (h *AIPoolHandler) GetPoolConfig(c *gin.Context) {
-	// 返回连接池的配置信息
-	config := gin.H{
-		"max_connections":            50,
-		"max_concurrent_requests":    20,
-		"connection_timeout_seconds": 30,
-		"request_timeout_seconds":    120,
-		"rate_limit_per_second":      10.0,
-		"burst_limit":                20,
+// HealthCheck 健康检查
+func (h *AIPoolHandler) HealthCheck(c *gin.Context) {
+	poolStats := h.aiService.GetPoolStats()
+	timeoutHealth := h.aiService.GetTimeoutHealth()
+
+	// 检查连接池状态
+	isHealthy := true
+	issues := []string{}
+
+	if poolStats.CurrentLoad > 0.8 {
+		isHealthy = false
+		issues = append(issues, "连接池负载过高")
 	}
 
-	utils.Success(c, config, "获取连接池配置成功")
+	if poolStats.FailedRequests > 0 && float64(poolStats.FailedRequests)/float64(poolStats.TotalRequests) > 0.1 {
+		isHealthy = false
+		issues = append(issues, "失败率过高")
+	}
+
+	// 检查超时状态
+	for service, status := range timeoutHealth {
+		if status != "healthy" {
+			isHealthy = false
+			issues = append(issues, service+"服务超时异常")
+		}
+	}
+
+	response := map[string]interface{}{
+		"healthy": isHealthy,
+		"issues":  issues,
+		"pool_stats": map[string]interface{}{
+			"current_load":          poolStats.CurrentLoad,
+			"total_requests":        poolStats.TotalRequests,
+			"successful_requests":   poolStats.SuccessfulRequests,
+			"failed_requests":       poolStats.FailedRequests,
+			"average_response_time": poolStats.AverageResponseTime.String(),
+		},
+		"timeout_health": timeoutHealth,
+	}
+
+	if isHealthy {
+		utils.Success(c, response, "AI服务健康")
+	} else {
+		c.JSON(http.StatusServiceUnavailable, gin.H{
+			"success": false,
+			"message": "AI服务异常",
+			"data":    response,
+		})
+	}
 }

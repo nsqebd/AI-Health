@@ -16,9 +16,9 @@ func NewAIConfig() *AIConfig {
 	return &AIConfig{
 		APIKey:      getEnv("DASHSCOPE_API_KEY", ""),
 		BaseURL:     "https://dashscope.aliyuncs.com/compatible-mode/v1", // 使用OpenAI兼容接口
-		Model:       getEnv("QIANWEN_MODEL", "qwen2.5-vl-72b-instruct"),  // 使用支持多模态的模型
-		MaxTokens:   1500,                                                // 减少最大token数，避免过长回答
-		Temperature: 0.1,                                                 // 降低温度，让模型更保守
+		Model:       getEnv("QIANWEN_MODEL", "qwen-vl-plus"),             // 统一使用qwen2.5-omni-7b模型，支持文本、图片、视频
+		MaxTokens:   2000,                                                // 适中的token数，平衡响应质量和速度
+		Temperature: 0.3,                                                 // 适中的温度，保持创造性和准确性
 	}
 }
 

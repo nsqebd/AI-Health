@@ -19,25 +19,23 @@
                 <text class="score-value">{{analysisResult.constitution.score}}%</text>
               </view>
             </view>
-            <view class="constitution-desc">{{analysisResult.constitution.description}}</view>
-          </view>
-
-          <!-- 身体部位分析部分 -->
-          <view class="body-part" wx:if="{{analysisResult.bodyAnalysis}}">
-            <view class="body-part-header">
-              <text class="body-part-title">{{getPartIcon(selectedPart)}} {{getPartName(selectedPart)}}</text>
-            </view>
-            
-            <view class="body-analysis-content">
-              <view wx:if="{{analysisResult.bodyAnalysis.items.length > 0}}">
-                <view class="analysis-item" wx:for="{{analysisResult.bodyAnalysis.items}}" wx:key="label">
-                  <text class="analysis-label">{{item.label}}：</text>
-                  <text class="analysis-value">{{item.value}}</text>
+            <!-- 将身体部位分析内容替换到constitution-desc位置 -->
+            <view class="constitution-desc" wx:if="{{analysisResult.bodyAnalysis}}">
+              <view class="body-analysis-content">
+                <view wx:if="{{analysisResult.bodyAnalysis.items && analysisResult.bodyAnalysis.items.length > 0}}">
+                  <view class="analysis-item" wx:for="{{analysisResult.bodyAnalysis.items}}" wx:key="label">
+                    <text class="analysis-label">{{item.label}}：</text>
+                    <text class="analysis-value">{{item.value}}</text>
+                  </view>
+                </view>
+                <view wx:else class="no-analysis-message">
+                  <text class="message-text">{{analysisResult.bodyAnalysis.message || '暂无详细分析'}}</text>
                 </view>
               </view>
-              <view wx:else class="no-analysis-message">
-                <text class="message-text">{{analysisResult.bodyAnalysis.message}}</text>
-              </view>
+            </view>
+            <!-- 如果没有身体部位分析，显示体质描述 -->
+            <view class="constitution-desc" wx:else>
+              {{analysisResult.constitution.description}}
             </view>
           </view>
         </view>
@@ -89,16 +87,18 @@
       </view>
 
       <!-- 调理建议 -->
-      <view class="health-tips-section" wx:if="{{analysisResult.tips && analysisResult.tips.length > 0}}">
+      <view class="health-tips-section" wx:if="{{analysisResult.healthAdvice && analysisResult.healthAdvice.length > 0}}">
         <view class="section-header">
           <text class="section-title">💡 调理建议</text>
         </view>
         <view class="tips-tags">
-          <view class="tip-tag" wx:for="{{analysisResult.tips}}" wx:key="*this">
+          <view class="tip-tag" wx:for="{{analysisResult.healthAdvice}}" wx:key="*this">
             <text class="tag-text">{{item}}</text>
           </view>
         </view>
       </view>
+      
+
 
       <!-- 底部操作按钮 -->
       <view class="bottom-actions">

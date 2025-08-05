@@ -13,7 +13,7 @@
       </view>
       <view class="header-right">
         <view class="header-btn new-chat-btn" bindtap="createNewChat">
-          <text class="btn-text">新对话</text>
+          <text class="btn-text">+ 新对话</text>
         </view>
         <view class="header-btn" bindtap="toggleSticky">
           <text class="btn-icon">{{stickyMode ? '🔒' : '📌'}}</text>
@@ -83,8 +83,8 @@
             <view class="message-bubble user-bubble">
               <text class="message-text" wx:if="{{item.type === 'text'}}">{{item.content}}</text>
               <image wx:if="{{item.type === 'image'}}" class="message-image" src="{{item.content}}" mode="aspectFit"></image>
-              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage">
-                <text class="copy-icon">📋</text>
+              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage" wx:if="{{!isTyping}}">
+                <text class="copy-text">Copy</text>
               </view>
             </view>
             <view class="message-time">{{item.timeStr}}</view>
@@ -106,8 +106,8 @@
             </view>
             <view class="message-bubble ai-bubble">
               <text class="message-text">{{item.content}}</text>
-              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage">
-                <text class="copy-icon">📋</text>
+              <view class="copy-btn" data-content="{{item.content}}" bindtap="copyMessage" wx:if="{{!isTyping}}">
+                <text class="copy-text">Copy</text>
               </view>
             </view>
             <view class="message-time">{{item.timeStr}}</view>
@@ -115,13 +115,20 @@
         </view>
       </view>
 
-      <!-- 打字中动画 -->
+      <!-- AI思考中提示 -->
       <view class="message-item ai-message" wx:if="{{isTyping}}">
         <view class="ai-avatar">
           <image class="avatar-image" src="{{aiAvatar}}" mode="aspectFill"></image>
         </view>
         <view class="message-content">
-          <view class="message-bubble ai-bubble typing-bubble">
+          <view class="message-header">
+            <text class="message-sender">小巧</text>
+          </view>
+          <view class="message-bubble ai-bubble thinking-bubble">
+            <view class="thinking-content">
+              <view class="thinking-icon">🤔</view>
+              <text class="thinking-text">AI正在思考中...</text>
+            </view>
             <view class="typing-dots">
               <view class="dot"></view>
               <view class="dot"></view>

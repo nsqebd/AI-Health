@@ -595,6 +595,8 @@ func (h *ChatHandler) GetSessions(c *gin.Context) {
 // GetActiveSession 获取活跃会话（1小时内有对话的会话）
 func (h *ChatHandler) GetActiveSession(c *gin.Context) {
 	userID := c.Query("user_id")
+	fmt.Printf("GetActiveSession - userID: %s\n", userID)
+
 	if userID == "" {
 		utils.BadRequest(c, "用户ID不能为空")
 		return
@@ -603,11 +605,13 @@ func (h *ChatHandler) GetActiveSession(c *gin.Context) {
 	// 获取用户的活跃会话
 	session, err := h.chatService.GetLatestActiveSession(userID)
 	if err != nil {
+		fmt.Printf("GetActiveSession - 没有找到活跃会话: %v\n", err)
 		// 如果没有活跃会话，返回空数据
 		utils.Success(c, nil, "没有活跃会话")
 		return
 	}
 
+	fmt.Printf("GetActiveSession - 找到活跃会话: %+v\n", session)
 	utils.Success(c, session, "获取活跃会话成功")
 }
 
@@ -615,6 +619,8 @@ func (h *ChatHandler) GetActiveSession(c *gin.Context) {
 func (h *ChatHandler) GetMessages(c *gin.Context) {
 	sessionID := c.Query("session_id")
 	userID := c.Query("user_id")
+
+	fmt.Printf("GetMessages - sessionID: %s, userID: %s\n", sessionID, userID)
 
 	if sessionID == "" || userID == "" {
 		utils.BadRequest(c, "会话ID和用户ID不能为空")
@@ -626,9 +632,12 @@ func (h *ChatHandler) GetMessages(c *gin.Context) {
 	offset := 0
 	messages, total, err := h.chatService.GetMessagesBySession(sessionID, userID, limit, offset)
 	if err != nil {
+		fmt.Printf("GetMessages - 数据库查询失败: %v\n", err)
 		utils.InternalError(c, "获取消息列表失败: "+err.Error())
 		return
 	}
+
+	fmt.Printf("GetMessages - 查询到 %d 条消息，总数: %d\n", len(messages), total)
 
 	response := gin.H{
 		"data":  messages,

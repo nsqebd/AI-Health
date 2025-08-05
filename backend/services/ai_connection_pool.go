@@ -127,7 +127,10 @@ func (p *AIConnectionPool) AcquireConnection(config *AIConfig) (*AIConnection, e
 			conn.LastUsed = time.Now()
 			return conn, nil
 		}
-		// 连接无效，创建新连接
+		// 连接无效，减少计数并创建新连接
+		p.connectionMutex.Lock()
+		p.activeConnections--
+		p.connectionMutex.Unlock()
 		return p.createConnection(config)
 	default:
 		// 连接池为空，检查是否可以创建新连接
@@ -212,7 +215,7 @@ func (p *AIConnectionPool) closeConnection(conn *AIConnection) {
 
 // monitor 连接池监控
 func (p *AIConnectionPool) monitor() {
-	ticker := time.NewTicker(30 * time.Second)
+	ticker := time.NewTicker(10 * time.Second) // 更频繁的监控，每10秒检查一次
 	defer ticker.Stop()
 
 	for {
@@ -228,24 +231,30 @@ func (p *AIConnectionPool) monitor() {
 
 // cleanupIdleConnections 清理空闲连接
 func (p *AIConnectionPool) cleanupIdleConnections() {
-	p.connectionMutex.Lock()
-	defer p.connectionMutex.Unlock()
+	// 使用非阻塞方式清理，避免死锁
+	cleanedCount := 0
+	maxCleanup := 10 // 每次最多清理10个连接，避免过度清理
 
-	// 清理超过超时时间的连接
-	for {
+	for cleanedCount < maxCleanup {
 		select {
 		case conn := <-p.connections:
 			if time.Since(conn.LastUsed) > p.connectionTimeout {
+				// 连接超时，关闭它
 				p.closeConnection(conn)
+				cleanedCount++
 			} else {
-				// 放回连接池
+				// 连接仍然有效，放回连接池
 				select {
 				case p.connections <- conn:
+					// 成功放回
 				default:
+					// 连接池已满，关闭连接
 					p.closeConnection(conn)
+					cleanedCount++
 				}
 			}
 		default:
+			// 没有更多连接需要清理
 			return
 		}
 	}

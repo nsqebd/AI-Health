@@ -332,6 +332,10 @@
   border-bottom-right-radius: 8rpx;
 }
 
+.user-bubble .copy-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .ai-bubble {
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
   color: #333;
@@ -340,50 +344,48 @@
   border-bottom-left-radius: 8rpx;
 }
 
+.ai-bubble .copy-text {
+  color: rgba(0, 0, 0, 0.6);
+}
+
 .message-text {
   font-size: 28rpx;
   white-space: pre-wrap;
 }
 
+/* 消息操作区域 - 已移除，copy按钮现在在气泡内部 */
+
 /* 复制按钮样式 */
 .copy-btn {
   position: absolute;
-  bottom: 6rpx;
-  right: 6rpx;
-  width: 40rpx;
-  height: 40rpx;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
+  bottom: 8rpx;
+  right: 8rpx;
+  padding: 6rpx 12rpx;
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.6;
+  opacity: 0.3;
   transition: all 0.3s ease;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
-  z-index: 10;
+}
+
+/* 在微信小程序中，使用active状态来显示copy按钮 */
+.message-bubble:active .copy-btn {
+  opacity: 1;
 }
 
 .copy-btn:active {
-  opacity: 1;
-  transform: scale(0.9);
-  background: rgba(255, 255, 255, 1);
+  transform: scale(0.95);
 }
 
-/* 用户消息气泡中的复制按钮特殊样式 */
-.user-bubble .copy-btn {
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.user-bubble .copy-btn:active {
-  background: rgba(255, 255, 255, 1);
-}
-
-.copy-icon {
-  font-size: 20rpx;
+.copy-text {
+  font-size: 22rpx;
   color: #666;
+  font-weight: 500;
 }
 
-/* 确保消息气泡有相对定位 */
+/* 消息气泡样式 */
 .message-bubble {
   position: relative;
 }
@@ -430,6 +432,45 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
+}
+
+/* AI思考中样式 */
+.thinking-bubble {
+  min-width: 200rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx;
+}
+
+.thinking-content {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.thinking-icon {
+  font-size: 32rpx;
+  animation: thinking 2s infinite ease-in-out;
+}
+
+.thinking-text {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+@keyframes thinking {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
 }
 
 /* 打字动画 */

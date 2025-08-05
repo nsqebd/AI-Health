@@ -731,12 +731,12 @@ func (h *AIServicesHandler) AnalyzeVideo(c *gin.Context) {
 	var err error
 
 	if isVideo {
-		// 视频分析使用专门的视频分析模型（qwen2.5-omni-7b）
-		fmt.Printf("调用视频分析API（使用qwen2.5-omni-7b模型）\n")
+		// 视频分析使用统一模型
+		fmt.Printf("调用视频分析API（使用统一模型）\n")
 		aiResponse, err = h.aiService.GenerateVideoAnalysisResponse(prompt, []string{}, mediaData)
 	} else {
-		// 图片分析使用默认模型
-		fmt.Printf("调用图片分析API（使用配置模型）\n")
+		// 图片分析使用统一模型
+		fmt.Printf("调用图片分析API（使用统一模型）\n")
 		aiResponse, err = h.aiService.GenerateResponse(prompt, []string{}, mediaData)
 	}
 

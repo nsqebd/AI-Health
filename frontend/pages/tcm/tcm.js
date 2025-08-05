@@ -308,9 +308,18 @@ Page({
             image: 'https://img1.baidu.com/it/u=2319773029,3415456164&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500' // 默认图片
           })) : [],
           tips: data.health_tips || [],
+          healthAdvice: data.health_tips || [], // 添加healthAdvice字段，与WXML模板匹配
           selectedPart: this.data.selectedPart,
           hasImage: !!this.data.bodyImage
         };
+        
+        // 调试信息
+        console.log('中医分析结果处理完成:', {
+          constitutionType: analysisResult.constitution.type,
+          healthTipsCount: data.health_tips ? data.health_tips.length : 0,
+          healthAdviceCount: analysisResult.healthAdvice.length,
+          herbsCount: analysisResult.herbs.length
+        });
       
         this.setData({
           analysisResult: analysisResult

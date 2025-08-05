@@ -144,9 +144,9 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB, aiService *services.AIService, user
 		pool := v1.Group("/pool")
 		{
 			pool.GET("/stats", aiPoolHandler.GetPoolStats)
-			pool.GET("/status", aiPoolHandler.GetPoolStatus)
-			pool.GET("/config", aiPoolHandler.GetPoolConfig)
-			pool.POST("/reset-stats", aiPoolHandler.ResetPoolStats)
+			pool.GET("/timeout-stats", aiPoolHandler.GetTimeoutStats)
+			pool.GET("/timeout-health", aiPoolHandler.GetTimeoutHealth)
+			pool.GET("/health", aiPoolHandler.HealthCheck)
 		}
 	}
 }

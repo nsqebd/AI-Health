@@ -161,6 +161,8 @@
   background: linear-gradient(135deg, #f0fff0 0%, #e8f8e8 100%);
 }
 
+
+
 /* 身体部位分析部分 */
 .body-part {
   padding-top: 4rpx;
@@ -483,4 +485,6 @@
   100% {
     width: 100%;
   }
-} 
+}
+
+ 

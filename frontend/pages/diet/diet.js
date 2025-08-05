@@ -70,38 +70,20 @@ Page({
       title: '健康小助手'
     });
     
-    // 从后端获取每日推荐
-    this.loadSampleDishes();
+    // 检查是否需要加载每日推荐（一天只加载一次）
+    this.checkAndLoadSampleDishes();
   },
 
   onShow: function () {
-    // 重置页面状态，但保留用户选择的图片
+    // 重置页面状态，包括清除之前的图片
     this.setData({
       analysisResult: null,
-      isAnalyzing: false
+      isAnalyzing: false,
+      menuImage: '' // 清除之前的图片
     });
     
-    // 恢复保存的图片路径
-    const savedImage = wx.getStorageSync('dietMenuImage');
-    if (savedImage) {
-      // 检查临时文件是否还存在
-      wx.getFileInfo({
-        filePath: savedImage,
-        success: (res) => {
-          console.log('临时文件存在，恢复图片路径:', savedImage);
-          this.setData({
-            menuImage: savedImage
-          });
-        },
-        fail: (error) => {
-          console.log('临时文件已过期，清除保存的路径');
-          wx.removeStorageSync('dietMenuImage');
-        }
-      });
-    }
-    
-    // 确保页面显示时重新加载数据
-    this.loadSampleDishes();
+    // 清除保存的图片路径
+    wx.removeStorageSync('dietMenuImage');
     
     // 调试信息
     console.log('Diet页面显示，当前状态:', {
@@ -109,6 +91,24 @@ Page({
       analysisMode: this.data.analysisMode,
       menuImage: this.data.menuImage
     });
+  },
+
+  // 检查并加载每日推荐（一天只加载一次）
+  checkAndLoadSampleDishes: function() {
+    const today = new Date().toDateString();
+    const lastLoadDate = wx.getStorageSync('lastSampleDishesLoadDate');
+    const cachedDishes = wx.getStorageSync('cachedSampleDishes');
+    
+    // 如果是今天第一次加载，或者没有缓存数据，则从服务器获取
+    if (lastLoadDate !== today || !cachedDishes) {
+      console.log('今天第一次加载每日推荐，从服务器获取');
+      this.loadSampleDishes();
+    } else {
+      console.log('使用缓存的每日推荐数据');
+      this.setData({
+        sampleDishes: cachedDishes
+      });
+    }
   },
 
   // 加载每日推荐
@@ -150,10 +150,14 @@ Page({
             };
           });
           
+          // 缓存数据并记录加载日期
+          wx.setStorageSync('cachedSampleDishes', dishes);
+          wx.setStorageSync('lastSampleDishesLoadDate', new Date().toDateString());
+          
           this.setData({
             sampleDishes: dishes
           });
-          console.log('每日推荐加载成功:', dishes);
+          console.log('每日推荐加载成功并缓存:', dishes);
           console.log('处理后的图片URLs:', dishes.map(dish => dish.image));
         } else {
           console.error('获取每日推荐失败:', res.data.message);
@@ -496,6 +500,12 @@ Page({
           // 记录饮食分析
           usageStatsManager.recordDietAnalysis();
 
+          // 分析完成后清除图片和本地存储
+          this.setData({
+            menuImage: ''
+          });
+          wx.removeStorageSync('dietMenuImage');
+
           // 跳转到结果页面
             wx.navigateTo({
             url: `/pages/diet-result/diet-result?result=${encodeURIComponent(JSON.stringify(analysisResult))}&mode=${this.data.analysisMode}`
@@ -508,6 +518,12 @@ Page({
             showCancel: false,
             confirmText: '确定'
           });
+          
+          // 分析失败时也清除图片，让用户重新选择
+          this.setData({
+            menuImage: ''
+          });
+          wx.removeStorageSync('dietMenuImage');
         }
       },
       fail: (error) => {
@@ -522,6 +538,12 @@ Page({
           showCancel: false,
           confirmText: '确定'
         });
+        
+        // 网络请求失败时也清除图片，让用户重新选择
+        this.setData({
+          menuImage: ''
+        });
+        wx.removeStorageSync('dietMenuImage');
       }
     });
   },
