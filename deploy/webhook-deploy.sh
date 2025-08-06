@@ -44,19 +44,48 @@ pull_latest_code() {
 
 # 编译应用
 build_application() {
-    log_info "编译应用..."
-    log_deploy "开始编译应用"
+    log_info "准备应用二进制文件..."
+    log_deploy "开始准备应用二进制文件"
     
     cd "$GIT_WORK_DIR/backend"
+    
+    # 检查是否有预编译的Linux二进制文件
+    if [[ -f "ai-health-backend-linux" ]]; then
+        log_info "发现预编译二进制文件，直接使用"
+        log_deploy "使用预编译二进制文件"
+        
+        # 复制预编译的二进制文件
+        cp ai-health-backend-linux "$PROJECT_DIR/$SERVICE_NAME"
+        chmod +x "$PROJECT_DIR/$SERVICE_NAME"
+        
+        log_success "预编译二进制文件部署完成"
+        log_deploy "预编译二进制文件部署完成"
+        return 0
+    fi
+    
+    # 如果没有预编译文件，则进行编译
+    log_info "未找到预编译文件，开始编译..."
+    log_deploy "开始编译应用"
     
     # 设置Go环境
     export GOROOT=/usr/local/go
     export GOPATH=$HOME/go
     export PATH=$GOROOT/bin:$GOPATH/bin:$PATH
+    export GOPROXY=https://goproxy.cn,direct
+    export GOSUMDB=sum.golang.google.cn
     
-    # 编译
-    go mod download
-    go build -o "$PROJECT_DIR/$SERVICE_NAME" ./cmd/server/
+    # 编译（增加超时和错误处理）
+    timeout 300 go mod download || {
+        log_error "Go模块下载超时"
+        log_deploy "Go模块下载超时"
+        return 1
+    }
+    
+    timeout 180 go build -o "$PROJECT_DIR/$SERVICE_NAME" ./cmd/server/ || {
+        log_error "Go编译失败或超时"
+        log_deploy "Go编译失败或超时"
+        return 1
+    }
     
     log_success "应用编译完成"
     log_deploy "应用编译完成"
