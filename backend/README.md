@@ -234,4 +234,4 @@ backend/
 - `GET /api/v1/dishes/recommendations` - 获取每日推荐
 - `POST /api/v1/dishes/recommendations` - 创建每日推荐
 - `PUT /api/v1/dishes/recommendations/:id` - 更新每日推荐
-- `DELETE /api/v1/dishes/recommendations/:id` - 删除每日推荐 
+- `DELETE /api/v1/dishes/recommendations/:id` - 删除每日推荐 # 测试自动部署
