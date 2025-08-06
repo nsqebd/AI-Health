@@ -61,8 +61,10 @@ backup_project() {
     if [[ -d "$PROJECT_DIR" ]]; then
         log_info "备份现有项目..."
         local backup_name="backup_$(date +%Y%m%d_%H%M%S)"
-        mkdir -p "$PROJECT_DIR/backup"
-        cp -r "$PROJECT_DIR" "$PROJECT_DIR/backup/$backup_name"
+        local backup_dir="/tmp/$backup_name"
+        
+        # 备份到临时目录
+        cp -r "$PROJECT_DIR" "$backup_dir"
         log_success "项目已备份: $backup_name"
     fi
 }
