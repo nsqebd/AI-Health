@@ -58,7 +58,7 @@ stop_service() {
 
 # 备份现有项目
 backup_project() {
-    if [[ -d "$PROJECT_DIR" ]]; then
+    if [[ -d "$PROJECT_DIR" ]] && [[ "$(ls -A $PROJECT_DIR)" ]]; then
         log_info "备份现有项目..."
         local backup_name="backup_$(date +%Y%m%d_%H%M%S)"
         local backup_dir="/tmp/$backup_name"
@@ -66,6 +66,8 @@ backup_project() {
         # 备份到临时目录
         cp -r "$PROJECT_DIR" "$backup_dir"
         log_success "项目已备份: $backup_name"
+    else
+        log_info "项目目录不存在或为空，跳过备份"
     fi
 }
 
@@ -84,6 +86,12 @@ pull_code() {
         cd "$HOME"
         git clone -b $GIT_BRANCH $GIT_REPO ai-health
         log_success "代码已克隆到 $GIT_WORK_DIR"
+    fi
+    
+    # 确保代码存在
+    if [[ ! -d "$GIT_WORK_DIR" ]]; then
+        log_error "代码拉取失败"
+        exit 1
     fi
 }
 
