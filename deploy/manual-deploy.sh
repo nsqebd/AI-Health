@@ -8,7 +8,9 @@ set -e
 # 配置变量
 PROJECT_DIR="/opt/ai-health"
 SERVICE_NAME="ai-health-backend"
-GIT_WORK_DIR="$HOME/ai-health"
+# 获取真实用户的HOME目录（不受sudo影响）
+REAL_USER_HOME=$(eval echo ~${SUDO_USER:-$USER})
+GIT_WORK_DIR="$REAL_USER_HOME/ai-health"
 DASHSCOPE_API_KEY="sk-9b414974b1ad49749671c6b03339558f"
 
 # 颜色输出
