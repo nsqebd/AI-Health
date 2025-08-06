@@ -83,9 +83,9 @@ quick_deploy() {
         
         # 测试API
         sleep 2
-        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:8080/ | grep -q 'MyAI Backend API'"; then
+        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:9000/ | grep -q 'MyAI Backend API'"; then
             log_success "API测试成功"
-            log_success "快速部署完成! 访问地址: http://${SERVER_IP}:8080"
+            log_success "快速部署完成! 访问地址: http://${SERVER_IP}:9000"
         else
             log_warning "API测试失败，请检查日志"
         fi

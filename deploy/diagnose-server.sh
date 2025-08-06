@@ -105,7 +105,7 @@ ssh ${SERVER_USER}@${SERVER_IP} "
 log_info "5. 检查端口占用..."
 ssh ${SERVER_USER}@${SERVER_IP} "
     echo '=== 端口占用情况 ==='
-    netstat -tlnp | grep -E ':(22|80|443|8080|3306|6379)' || echo '相关端口未占用'
+    netstat -tlnp | grep -E ':(22|80|443|9000|3306|6379)' || echo '相关端口未占用'
 " 2>/dev/null || log_warning "无法检查端口占用"
 
 # 6. 检查防火墙
@@ -140,4 +140,4 @@ echo "   - 检查文件系统权限"
 echo ""
 echo "🔧 网络问题："
 echo "   - 检查云服务器安全组设置"
-echo "   - 确保端口8080、3306、6379开放" 
+echo "   - 确保端口9000、3306、6379开放" 

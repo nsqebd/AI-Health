@@ -157,7 +157,7 @@ REDIS_DB=0
 DASHSCOPE_API_KEY=$DASHSCOPE_API_KEY
 
 # 服务器配置
-PORT=8080
+PORT=9000
 GIN_MODE=release
 EOF"
     
@@ -227,9 +227,9 @@ start_service() {
         # 测试API
         log_info "测试API连接..."
         sleep 2
-        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:8080/ | grep -q 'MyAI Backend API'"; then
+        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:9000/ | grep -q 'MyAI Backend API'"; then
             log_success "API测试成功"
-            log_success "部署完成! 访问地址: http://${SERVER_IP}:8080"
+            log_success "部署完成! 访问地址: http://${SERVER_IP}:9000"
         else
             log_warning "API测试失败，请检查日志"
         fi

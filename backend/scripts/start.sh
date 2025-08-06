@@ -40,7 +40,7 @@ go mod tidy
 pkill -f "go run cmd/server/main.go"
 
 
-lsof -i :8080 | awk 'NR>1 {print $2}' | xargs kill -9
+lsof -i :9000 | awk 'NR>1 {print $2}' | xargs kill -9
 
 echo "🔨 编译项目..."
 

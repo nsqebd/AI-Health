@@ -78,7 +78,7 @@ func main() {
 	})
 
 	// 启动服务器
-	port := ":" + getEnv("PORT", "8080")
+	port := ":" + getEnv("PORT", "9000")
 	log.Printf("服务器启动在端口 %s", port)
 	log.Printf("API文档: http://localhost%s/api/v1/health", port)
 

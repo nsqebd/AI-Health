@@ -36,7 +36,7 @@ echo ""
 
 # 端口占用
 echo "🌐 端口占用:"
-netstat -tlnp | grep -E ':(22|80|443|8080|3306|6379)' || echo "相关端口未占用"
+netstat -tlnp | grep -E ':(22|80|443|9000|3306|6379)' || echo "相关端口未占用"
 echo ""
 
 # 防火墙状态
@@ -55,5 +55,5 @@ echo ""
 echo "📋 下一步操作建议："
 echo "1. 如果系统是Ubuntu/Debian，运行: apt-get update"
 echo "2. 如果系统是CentOS/RHEL，运行: yum update -y"
-echo "3. 确保端口8080、3306、6379在防火墙中开放"
+echo "3. 确保端口9000、3306、6379在防火墙中开放"
 echo "4. 准备好后，在本地运行: ./deploy/deploy-new-server.sh" 

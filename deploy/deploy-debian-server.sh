@@ -11,7 +11,7 @@ SERVER_USER="root"
 LOCAL_BINARY_NAME="ai-health-backend-linux"
 REMOTE_DIR="/opt/ai-health"
 SERVICE_NAME="ai-health-backend"
-APP_PORT="8080"
+APP_PORT="9000"
 
 # 颜色输出
 RED='\033[0;31m'

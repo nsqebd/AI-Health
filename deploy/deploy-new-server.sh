@@ -90,7 +90,7 @@ check_server_environment() {
         which docker || echo 'Docker未安装'
         echo ''
         echo '=== 端口占用 ==='
-        netstat -tlnp | grep -E ':(80|443|8080|3306|6379)' || echo '相关端口未占用'
+        netstat -tlnp | grep -E ':(80|443|9000|3306|6379)' || echo '相关端口未占用'
     "
 }
 
@@ -232,10 +232,10 @@ test_service() {
     sleep 5
     
     # 测试健康检查
-    if curl -s "http://${SERVER_IP}:8080/api/v1/health" > /dev/null; then
+    if curl -s "http://${SERVER_IP}:9000/api/v1/health" > /dev/null; then
         log_success "服务运行正常！"
-        log_info "API地址: http://${SERVER_IP}:8080"
-        log_info "健康检查: http://${SERVER_IP}:8080/api/v1/health"
+        log_info "API地址: http://${SERVER_IP}:9000"
+        log_info "健康检查: http://${SERVER_IP}:9000/api/v1/health"
     else
         log_warning "服务可能未正常启动，请检查日志"
         ssh ${SERVER_USER}@${SERVER_IP} "journalctl -u ${SERVICE_NAME} --no-pager -n 20"

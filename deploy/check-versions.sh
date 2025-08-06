@@ -20,7 +20,7 @@ ssh ${SERVER_USER}@${SERVER_IP} "systemctl is-active mysqld redis ai-health-back
 
 echo ""
 echo "📊 API测试:"
-ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:8080/ | python -m json.tool 2>/dev/null || curl -s http://localhost:8080/"
+ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:9000/ | python -m json.tool 2>/dev/null || curl -s http://localhost:9000/"
 
 echo ""
 echo "✅ 版本检查完成!" 

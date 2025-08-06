@@ -63,7 +63,7 @@ check_status() {
         log_success "服务正在运行"
         
         # 测试API
-        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:8080/ | grep -q 'MyAI Backend API'"; then
+        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:9000/ | grep -q 'MyAI Backend API'"; then
             log_success "API响应正常"
         else
             log_warning "API响应异常"
@@ -116,7 +116,7 @@ ps aux | grep ${SERVICE_NAME} | grep -v grep || echo '服务进程未找到'
 
 echo ''
 echo '=== 网络连接 ==='
-netstat -tlnp | grep :8080 || echo '端口8080未监听'"
+netstat -tlnp | grep :9000 || echo '端口9000未监听'"
 }
 
 # 清理日志
