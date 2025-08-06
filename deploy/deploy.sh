@@ -1,26 +1,25 @@
 #!/bin/bash
 
-# AI健康后端部署脚本
-# 域名: libiyi-sc.wepie.com
-# Go版本: 1.24.5
+# AI健康管理系统 - 后端部署脚本
+# 作者: AI Assistant
+# 用途: 将Go后端项目部署到远程服务器
 
-set -e
+set -e  # 遇到错误时退出
 
-# 颜色定义
+# 配置变量
+SERVER_IP="121.40.185.65"
+SERVER_USER="root"  # 根据实际情况修改
+REMOTE_APP_DIR="/opt/ai-health"
+REMOTE_BINARY_NAME="ai-health-backend"
+LOCAL_BINARY_NAME="ai-health-backend-linux"
+SERVICE_NAME="ai-health-backend"
+
+# 颜色输出
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
-
-# 配置变量
-PROJECT_NAME="ai-health-backend"
-PROJECT_DIR="/opt/ai-health"
-BACKEND_DIR="$PROJECT_DIR/backend"
-SERVICE_NAME="ai-health-backend"
-DOMAIN="libiyi-sc.wepie.com"
-GO_VERSION="1.24.5"
-GO_PATH="/usr/local/go"
 
 # 日志函数
 log_info() {
@@ -39,391 +38,281 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
-# 检查是否为root用户
-check_root() {
-    if [[ $EUID -ne 0 ]]; then
-        log_error "此脚本需要root权限运行"
-        exit 1
-    fi
-}
-
-# 检查Go环境
-check_go_environment() {
-    log_info "检查Go环境..."
+# 检查必要的工具
+check_dependencies() {
+    log_info "检查部署依赖..."
     
     if ! command -v go &> /dev/null; then
-        log_error "Go未安装，请先安装Go $GO_VERSION"
+        log_error "Go 未安装或不在 PATH 中"
         exit 1
     fi
     
-    GO_CURRENT_VERSION=$(go version | awk '{print $3}' | sed 's/go//')
-    log_info "当前Go版本: $GO_CURRENT_VERSION"
-    
-    if [[ "$GO_CURRENT_VERSION" != "$GO_VERSION" ]]; then
-        log_warning "Go版本不匹配，期望版本: $GO_VERSION，当前版本: $GO_CURRENT_VERSION"
+    if ! command -v ssh &> /dev/null; then
+        log_error "SSH 未安装"
+        exit 1
     fi
     
-    # 设置Go环境变量
-    export GOROOT=$GO_PATH
-    export GOPATH=$HOME/go
-    export PATH=$GOROOT/bin:$GOPATH/bin:$PATH
+    if ! command -v scp &> /dev/null; then
+        log_error "SCP 未安装"
+        exit 1
+    fi
     
-    log_success "Go环境检查完成"
+    log_success "依赖检查完成"
 }
 
-# 检查系统依赖
-check_dependencies() {
-    log_info "检查系统依赖..."
+# 测试服务器连接
+test_server_connection() {
+    log_info "测试服务器连接..."
     
-    # 检查必要的系统包
-    local packages=("git" "curl" "wget" "unzip" "systemctl")
-    
-    for package in "${packages[@]}"; do
-        if ! command -v $package &> /dev/null; then
-            log_error "缺少依赖包: $package"
-            exit 1
-        fi
-    done
-    
-    log_success "系统依赖检查完成"
-}
-
-# 创建项目目录
-create_project_dirs() {
-    log_info "创建项目目录..."
-    
-    mkdir -p $PROJECT_DIR
-    mkdir -p $PROJECT_DIR/logs
-    mkdir -p $PROJECT_DIR/config
-    mkdir -p $PROJECT_DIR/backup
-    
-    log_success "项目目录创建完成"
-}
-
-# 备份现有部署
-backup_existing() {
-    if [[ -d "$BACKEND_DIR" ]]; then
-        log_info "备份现有部署..."
-        local backup_name="backup_$(date +%Y%m%d_%H%M%S)"
-        cp -r $BACKEND_DIR $PROJECT_DIR/backup/$backup_name
-        log_success "备份完成: $backup_name"
+    if ssh -o ConnectTimeout=10 -o BatchMode=yes ${SERVER_USER}@${SERVER_IP} exit; then
+        log_success "服务器连接正常"
+    else
+        log_error "无法连接到服务器 ${SERVER_IP}"
+        log_info "请确保:"
+        log_info "1. 服务器IP地址正确"
+        log_info "2. SSH密钥已配置或可以密码登录"
+        log_info "3. 服务器SSH服务正在运行"
+        exit 1
     fi
 }
 
-# 部署代码
-deploy_code() {
-    log_info "部署后端代码..."
+# 构建应用
+build_app() {
+    log_info "开始构建应用..."
     
-    # 复制后端代码
-    cp -r ../backend $PROJECT_DIR/
+    cd ../backend
     
-    # 设置权限
-    chown -R root:root $PROJECT_DIR
-    chmod -R 755 $PROJECT_DIR
+    # 清理之前的构建
+    if [ -f "${LOCAL_BINARY_NAME}" ]; then
+        rm "${LOCAL_BINARY_NAME}"
+        log_info "清理旧的构建文件"
+    fi
     
-    log_success "代码部署完成"
+    # 设置交叉编译环境变量
+    export GOOS=linux
+    export GOARCH=amd64
+    export CGO_ENABLED=0
+    
+    # 构建应用
+    log_info "构建 Linux 二进制文件..."
+    if go build -ldflags="-w -s" -o "${LOCAL_BINARY_NAME}" ./cmd/server; then
+        log_success "构建成功: ${LOCAL_BINARY_NAME}"
+    else
+        log_error "构建失败"
+        exit 1
+    fi
+    
+    # 验证构建结果
+    if [ ! -f "${LOCAL_BINARY_NAME}" ]; then
+        log_error "构建文件不存在"
+        exit 1
+    fi
+    
+    log_success "应用构建完成"
+    cd ../deploy
 }
 
-# 创建环境配置文件
-create_env_config() {
-    log_info "创建环境配置文件..."
+# 上传文件到服务器
+upload_files() {
+    log_info "上传文件到服务器..."
     
-    cat > $PROJECT_DIR/config/.env << EOF
-# 数据库配置
-DB_HOST=localhost
+    # 创建远程目录
+    ssh ${SERVER_USER}@${SERVER_IP} "mkdir -p ${REMOTE_APP_DIR}/logs ${REMOTE_APP_DIR}/config"
+    
+    # 上传二进制文件
+    log_info "上传应用程序..."
+    scp ../backend/${LOCAL_BINARY_NAME} ${SERVER_USER}@${SERVER_IP}:${REMOTE_APP_DIR}/${REMOTE_BINARY_NAME}
+    
+    # 上传配置文件模板
+    log_info "上传配置文件..."
+    scp ../backend/env.example ${SERVER_USER}@${SERVER_IP}:${REMOTE_APP_DIR}/.env.example
+    
+    # 设置可执行权限
+    ssh ${SERVER_USER}@${SERVER_IP} "chmod +x ${REMOTE_APP_DIR}/${REMOTE_BINARY_NAME}"
+    
+    log_success "文件上传完成"
+}
+
+# 设置服务器环境
+setup_server_environment() {
+    log_info "设置服务器环境..."
+    
+    # 创建环境变量文件
+    ssh ${SERVER_USER}@${SERVER_IP} "cd ${REMOTE_APP_DIR} && cat > .env << 'EOF'
+# 数据库配置 - 连接到本地数据库
+DB_HOST=$(echo $DB_HOST | cut -d: -f1).1  # Docker网络或实际本机IP
 DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=lby-2002
-DB_NAME=myai_db
+DB_USER=$DB_USER
+DB_PASSWORD=$DB_PASSWORD
+DB_NAME=$DB_NAME
 DB_CHARSET=utf8mb4
 
-# Redis配置
-REDIS_HOST=localhost
+# Redis配置 - 连接到本地Redis
+REDIS_HOST=$(echo $REDIS_HOST | cut -d: -f1).1  # Docker网络或实际本机IP
 REDIS_PORT=6379
-REDIS_PASSWORD=
+REDIS_PASSWORD=$REDIS_PASSWORD
 REDIS_DB=0
 
 # AI服务配置
-QIANWEN_BASE_URL=https://dashscope.aliyuncs.com/api/v1
-QIANWEN_MODEL=qwen-vl-plus
+DASHSCOPE_API_KEY=$DASHSCOPE_API_KEY
 
 # 服务器配置
 PORT=8080
 GIN_MODE=release
-EOF
-
-    log_success "环境配置文件创建完成，数据库密码已预设为: lby-2002，AI模型已设置为: qwen-vl-plus"
-}
-
-# 编译应用
-build_application() {
-    log_info "编译Go应用..."
+EOF"
     
-    cd $BACKEND_DIR
-    
-    # 设置Go环境变量
-    export GOROOT=$GO_PATH
-    export GOPATH=$HOME/go
-    export PATH=$GOROOT/bin:$GOPATH/bin:$PATH
-    
-    # 下载依赖
-    go mod download
-    
-    # 编译应用
-    go build -o $PROJECT_DIR/$SERVICE_NAME ./cmd/server/
-    
-    log_success "应用编译完成"
+    log_success "服务器环境配置完成"
 }
 
 # 创建systemd服务
 create_systemd_service() {
     log_info "创建systemd服务..."
     
-    cat > /etc/systemd/system/$SERVICE_NAME.service << EOF
+    ssh ${SERVER_USER}@${SERVER_IP} "cat > /etc/systemd/system/${SERVICE_NAME}.service << 'EOF'
 [Unit]
 Description=AI Health Backend Service
-After=network.target mysql.service redis.service
-Wants=mysql.service redis.service
+After=network.target
 
 [Service]
 Type=simple
 User=root
-Group=root
-WorkingDirectory=$PROJECT_DIR
-ExecStart=$PROJECT_DIR/$SERVICE_NAME
+WorkingDirectory=${REMOTE_APP_DIR}
+ExecStart=${REMOTE_APP_DIR}/${REMOTE_BINARY_NAME}
 Restart=always
 RestartSec=5
-StandardOutput=journal
-StandardError=journal
-SyslogIdentifier=$SERVICE_NAME
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=${REMOTE_APP_DIR}/.env
 
-# 环境变量
-Environment=GIN_MODE=release
-Environment=DASHSCOPE_API_KEY=\${DASHSCOPE_API_KEY}
-EnvironmentFile=$PROJECT_DIR/config/.env
+# 日志配置
+StandardOutput=append:${REMOTE_APP_DIR}/logs/app.log
+StandardError=append:${REMOTE_APP_DIR}/logs/error.log
 
-# 安全设置
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=$PROJECT_DIR/logs
+# 资源限制
+LimitNOFILE=65536
 
 [Install]
 WantedBy=multi-user.target
-EOF
-
+EOF"
+    
     # 重新加载systemd配置
-    systemctl daemon-reload
+    ssh ${SERVER_USER}@${SERVER_IP} "systemctl daemon-reload"
     
-    log_success "systemd服务创建完成，已配置API密钥环境变量"
-}
-
-# 配置Nginx
-configure_nginx() {
-    log_info "配置Nginx..."
-    
-    # 检查Nginx是否安装
-    if ! command -v nginx &> /dev/null; then
-        log_warning "Nginx未安装，跳过Nginx配置"
-        return
-    fi
-    
-    cat > /etc/nginx/sites-available/$DOMAIN << EOF
-server {
-    listen 80;
-    server_name $DOMAIN;
-    
-    # 重定向到HTTPS
-    return 301 https://\$server_name\$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name $DOMAIN;
-    
-    # SSL配置（需要手动配置证书）
-    # ssl_certificate /path/to/certificate.crt;
-    # ssl_certificate_key /path/to/private.key;
-    
-    # 安全头
-    add_header X-Frame-Options DENY;
-    add_header X-Content-Type-Options nosniff;
-    add_header X-XSS-Protection "1; mode=block";
-    
-    # 代理配置
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-        
-        # 超时设置
-        proxy_connect_timeout 60s;
-        proxy_send_timeout 60s;
-        proxy_read_timeout 60s;
-        
-        # 缓冲设置
-        proxy_buffering on;
-        proxy_buffer_size 4k;
-        proxy_buffers 8 4k;
-    }
-    
-    # 静态文件缓存
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
-    
-    # 日志
-    access_log /var/log/nginx/$DOMAIN.access.log;
-    error_log /var/log/nginx/$DOMAIN.error.log;
-}
-EOF
-
-    # 启用站点
-    ln -sf /etc/nginx/sites-available/$DOMAIN /etc/nginx/sites-enabled/
-    
-    # 测试Nginx配置
-    if nginx -t; then
-        systemctl reload nginx
-        log_success "Nginx配置完成"
-    else
-        log_error "Nginx配置测试失败"
-        exit 1
-    fi
-}
-
-# 配置防火墙
-configure_firewall() {
-    log_info "配置防火墙..."
-    
-    # 检查防火墙类型
-    if command -v ufw &> /dev/null; then
-        # Ubuntu/Debian UFW
-        ufw allow 22/tcp
-        ufw allow 80/tcp
-        ufw allow 443/tcp
-        ufw --force enable
-        log_success "UFW防火墙配置完成"
-    elif command -v firewall-cmd &> /dev/null; then
-        # CentOS/RHEL firewalld
-        firewall-cmd --permanent --add-service=ssh
-        firewall-cmd --permanent --add-service=http
-        firewall-cmd --permanent --add-service=https
-        firewall-cmd --reload
-        log_success "firewalld防火墙配置完成"
-    else
-        log_warning "未检测到支持的防火墙，请手动配置"
-    fi
+    log_success "systemd服务创建完成"
 }
 
 # 启动服务
-start_services() {
-    log_info "启动服务..."
+start_service() {
+    log_info "启动应用服务..."
     
-    # 启动应用服务
-    systemctl enable $SERVICE_NAME
-    systemctl start $SERVICE_NAME
+    # 停止旧服务（如果存在）
+    ssh ${SERVER_USER}@${SERVER_IP} "systemctl stop ${SERVICE_NAME} 2>/dev/null || true"
     
-    # 检查服务状态
-    if systemctl is-active --quiet $SERVICE_NAME; then
-        log_success "应用服务启动成功"
-    else
-        log_error "应用服务启动失败"
-        systemctl status $SERVICE_NAME
-        exit 1
-    fi
+    # 启动新服务
+    ssh ${SERVER_USER}@${SERVER_IP} "systemctl start ${SERVICE_NAME}"
     
-    # 启动Nginx（如果安装了）
-    if command -v nginx &> /dev/null; then
-        systemctl enable nginx
-        systemctl start nginx
-        log_success "Nginx服务启动成功"
-    fi
-}
-
-# 健康检查
-health_check() {
-    log_info "执行健康检查..."
+    # 设置开机自启
+    ssh ${SERVER_USER}@${SERVER_IP} "systemctl enable ${SERVICE_NAME}"
     
     # 等待服务启动
-    sleep 5
+    sleep 3
     
     # 检查服务状态
-    if systemctl is-active --quiet $SERVICE_NAME; then
-        log_success "应用服务运行正常"
+    if ssh ${SERVER_USER}@${SERVER_IP} "systemctl is-active --quiet ${SERVICE_NAME}"; then
+        log_success "服务启动成功"
+        
+        # 显示服务状态
+        log_info "服务状态:"
+        ssh ${SERVER_USER}@${SERVER_IP} "systemctl status ${SERVICE_NAME} --no-pager -l"
+        
+        # 测试API
+        log_info "测试API连接..."
+        sleep 2
+        if ssh ${SERVER_USER}@${SERVER_IP} "curl -s http://localhost:8080/ | grep -q 'MyAI Backend API'"; then
+            log_success "API测试成功"
+            log_success "部署完成! 访问地址: http://${SERVER_IP}:8080"
+        else
+            log_warning "API测试失败，请检查日志"
+        fi
     else
-        log_error "应用服务运行异常"
-        return 1
+        log_error "服务启动失败"
+        log_info "查看错误日志:"
+        ssh ${SERVER_USER}@${SERVER_IP} "journalctl -u ${SERVICE_NAME} --no-pager -l"
+        exit 1
     fi
-    
-    # 检查端口监听
-    if netstat -tlnp | grep -q ":8080 "; then
-        log_success "端口8080监听正常"
-    else
-        log_error "端口8080未监听"
-        return 1
-    fi
-    
-    # 测试API接口
-    if curl -f -s http://localhost:8080/ > /dev/null; then
-        log_success "API接口响应正常"
-    else
-        log_error "API接口响应异常"
-        return 1
-    fi
-    
-    log_success "健康检查通过"
 }
 
-# 显示部署信息
-show_deployment_info() {
-    log_info "部署完成！"
-    echo
-    echo "=== 部署信息 ==="
-    echo "项目名称: $PROJECT_NAME"
-    echo "项目目录: $PROJECT_DIR"
-    echo "服务名称: $SERVICE_NAME"
-    echo "域名: $DOMAIN"
-    echo "API地址: http://$DOMAIN"
-    echo
-    echo "=== 管理命令 ==="
-    echo "查看服务状态: systemctl status $SERVICE_NAME"
-    echo "启动服务: systemctl start $SERVICE_NAME"
-    echo "停止服务: systemctl stop $SERVICE_NAME"
-    echo "重启服务: systemctl restart $SERVICE_NAME"
-    echo "查看日志: journalctl -u $SERVICE_NAME -f"
-    echo
-    echo "=== 配置信息 ==="
-    echo "✓ 数据库密码已预设为: lby-2002"
-    echo "✓ API密钥环境变量已配置"
-    echo "⚠ 请确保MySQL和Redis服务正常运行"
-    echo "⚠ 建议运行SSL配置脚本以支持HTTPS"
+# 显示部署后的操作指南
+show_post_deploy_info() {
+    log_info "部署后操作指南:"
+    echo "
+服务管理命令:
+  启动服务: ssh ${SERVER_USER}@${SERVER_IP} 'systemctl start ${SERVICE_NAME}'
+  停止服务: ssh ${SERVER_USER}@${SERVER_IP} 'systemctl stop ${SERVICE_NAME}'
+  重启服务: ssh ${SERVER_USER}@${SERVER_IP} 'systemctl restart ${SERVICE_NAME}'
+  查看状态: ssh ${SERVER_USER}@${SERVER_IP} 'systemctl status ${SERVICE_NAME}'
+  查看日志: ssh ${SERVER_USER}@${SERVER_IP} 'journalctl -u ${SERVICE_NAME} -f'
+
+应用日志:
+  应用日志: ssh ${SERVER_USER}@${SERVER_IP} 'tail -f ${REMOTE_APP_DIR}/logs/app.log'
+  错误日志: ssh ${SERVER_USER}@${SERVER_IP} 'tail -f ${REMOTE_APP_DIR}/logs/error.log'
+
+配置文件: ${REMOTE_APP_DIR}/.env
+应用目录: ${REMOTE_APP_DIR}
+"
 }
 
 # 主函数
 main() {
-    log_info "开始部署AI健康后端服务..."
+    log_info "开始部署 AI健康管理系统后端..."
+    log_info "目标服务器: ${SERVER_IP}"
     
-    check_root
-    check_go_environment
+    # 检查环境变量
+    if [ -z "$DASHSCOPE_API_KEY" ]; then
+        log_error "环境变量 DASHSCOPE_API_KEY 未设置"
+        exit 1
+    fi
+    
+    # 获取数据库配置
+    if [ -z "$DB_PASSWORD" ]; then
+        log_warning "请输入数据库密码:"
+        read -s DB_PASSWORD
+        export DB_PASSWORD
+    fi
+    
+    if [ -z "$DB_USER" ]; then
+        export DB_USER="root"
+    fi
+    
+    if [ -z "$DB_NAME" ]; then
+        export DB_NAME="myai_db"
+    fi
+    
+    if [ -z "$DB_HOST" ]; then
+        export DB_HOST="localhost"
+    fi
+    
+    if [ -z "$REDIS_HOST" ]; then
+        export REDIS_HOST="localhost"
+    fi
+    
+    if [ -z "$REDIS_PASSWORD" ]; then
+        export REDIS_PASSWORD=""
+    fi
+    
+    # 执行部署步骤
     check_dependencies
-    create_project_dirs
-    backup_existing
-    deploy_code
-    create_env_config
-    build_application
+    test_server_connection
+    build_app
+    upload_files
+    setup_server_environment
     create_systemd_service
-    configure_nginx
-    configure_firewall
-    start_services
-    health_check
-    show_deployment_info
+    start_service
+    show_post_deploy_info
     
-    log_success "部署完成！"
+    log_success "部署完成!"
 }
 
-# 执行主函数
-main "$@" 
+# 如果直接运行此脚本
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi 

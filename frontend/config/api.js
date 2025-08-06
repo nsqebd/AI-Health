@@ -1,20 +1,20 @@
 // API配置文件
 const config = {
-  // 开发环境配置
+  // 开发环境配置（使用服务器地址进行开发测试）
   development: {
-    baseURL: 'http://10.30.25.84:8080',
+    baseURL: 'http://121.40.185.65:8080',
     apiVersion: 'v1'
   },
   
-  // 生产环境配置
+  // 生产环境配置（部署到服务器）
   production: {
-    baseURL: 'https://your-production-domain.com', // 请替换为您的生产环境域名
+    baseURL: 'http://121.40.185.65:8080',
     apiVersion: 'v1'
   }
 }
 
 // 根据环境选择配置
-const env = 'development' // 临时使用开发环境配置，让体验版也能访问
+const env = 'development' // 使用开发环境配置，连接部署的服务器
 const currentConfig = config[env]
 
 // API端点

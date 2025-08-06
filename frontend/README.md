@@ -41,7 +41,8 @@
 - **UI组件库**: Vant Weapp
 - **状态管理**: 小程序原生数据绑定
 - **存储方案**: 微信本地存储 + 云存储
-- **AI服务**: 预留阿里云AI接口
+- **后端服务**: Go + MySQL 8.0 + Redis 7.0
+- **API服务**: http://121.40.185.65:8080
 
 ## 安装使用
 
@@ -61,7 +62,24 @@ npm install
 - van-action-sheet, van-uploader
 - van-icon, van-tag 等
 
-### 4. 开发运行
+### 4. API配置
+项目已配置连接到部署的后端服务器：
+```javascript
+// config/api.js
+const config = {
+  development: {
+    baseURL: 'http://121.40.185.65:8080',
+    apiVersion: 'v1'
+  }
+}
+```
+
+检查API配置：
+```bash
+node check-api-config.js
+```
+
+### 5. 开发运行
 在微信开发者工具中打开项目根目录即可运行。
 
 ## 项目结构
