@@ -35,10 +35,6 @@ Thumbs.db
 *.log
 logs/
 
-# 环境变量文件
-.env
-.env.local
-.env.production
 
 # 临时文件
 *.tmp
