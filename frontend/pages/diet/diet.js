@@ -75,14 +75,14 @@ Page({
   },
 
   onShow: function () {
-    // 重置页面状态，包括清除之前的图片
+    // 重置分析状态和图片
     this.setData({
       analysisResult: null,
       isAnalyzing: false,
-      menuImage: '' // 清除之前的图片
+      menuImage: ''  // 清空图片，不显示上次的照片
     });
     
-    // 清除保存的图片路径
+    // 清除本地存储的图片路径
     wx.removeStorageSync('dietMenuImage');
     
     // 调试信息
@@ -118,6 +118,7 @@ Page({
       url: api.baseURL + '/api/v1/dishes/recommendations?limit=3',
       method: 'GET',
       success: (res) => {
+        console.log('每日推荐API响应:', res.data);
         if (res.data.success) {
           // 处理后端返回的数据，确保有image字段用于显示
           const dishes = res.data.data.map(dish => {
@@ -125,12 +126,14 @@ Page({
             let imageUrl = '';
             
             if (dish.image_data) {
-              // image_data是图片链接，需要检查是否为完整URL
-              if (dish.image_data.startsWith('http')) {
+              // image_data是Base64编码的图片数据，直接使用
+              if (dish.image_data.startsWith('data:image')) {
+                imageUrl = dish.image_data;
+              } else if (dish.image_data.startsWith('http')) {
                 imageUrl = dish.image_data;
               } else {
-                // 如果是相对路径，添加baseURL
-                imageUrl = api.baseURL + dish.image_data;
+                // 如果不是Base64也不是URL，使用默认图片
+                imageUrl = '/images/doctor.png';
               }
             } else if (dish.image) {
               if (dish.image.startsWith('http')) {
@@ -267,10 +270,17 @@ Page({
       success: (res) => {
         const imagePath = res.tempFilePaths[0];
         console.log('拍照成功，图片路径:', imagePath);
+        
+        // 设置图片路径
         this.setData({
           menuImage: imagePath
         });
-        console.log('menuImage已设置:', this.data.menuImage);
+        
+        // 验证设置是否成功
+        setTimeout(() => {
+          console.log('设置后的menuImage:', this.data.menuImage);
+          console.log('当前页面数据:', this.data);
+        }, 100);
         
         // 保存图片路径到本地存储
         wx.setStorageSync('dietMenuImage', imagePath);
@@ -315,10 +325,17 @@ Page({
       success: (res) => {
         const imagePath = res.tempFilePaths[0];
         console.log('选择图片成功，图片路径:', imagePath);
+        
+        // 设置图片路径
         this.setData({
           menuImage: imagePath
         });
-        console.log('menuImage已设置:', this.data.menuImage);
+        
+        // 验证设置是否成功
+        setTimeout(() => {
+          console.log('设置后的menuImage:', this.data.menuImage);
+          console.log('当前页面数据:', this.data);
+        }, 100);
         
         // 保存图片路径到本地存储
         wx.setStorageSync('dietMenuImage', imagePath);
@@ -706,6 +723,10 @@ Page({
         title: '请先选择用餐类型',
         icon: 'none'
       });
+      // 重置按钮状态，取消选中状态
+      this.setData({
+        analysisMode: ''
+      });
       return;
     }
 
@@ -735,6 +756,7 @@ Page({
 
         if (response.success) {
           const result = response.data;
+          console.log('智能推荐API返回的原始数据:', result);
           
           // 转换数据格式以匹配现有的结果页面
           const analysisResult = {
@@ -744,6 +766,33 @@ Page({
             tips: result.tips || [],
             analysis_mode: 'recommend'
           };
+          
+          console.log('转换后的分析结果:', analysisResult);
+
+          // 如果营养数据为空，从推荐菜品中计算总营养
+          if (!analysisResult.nutrition || Object.keys(analysisResult.nutrition).length === 0 || 
+              (analysisResult.nutrition.total_calories === 0 && analysisResult.nutrition.protein === 0)) {
+            let totalCalories = 0;
+            let totalProtein = 0;
+            let totalCarbs = 0;
+            let totalFat = 0;
+            
+            if (analysisResult.recommendations && analysisResult.recommendations.length > 0) {
+              analysisResult.recommendations.forEach(dish => {
+                totalCalories += dish.calories || 0;
+                totalProtein += dish.protein || 0;
+                totalCarbs += dish.carbs || 0;
+                totalFat += dish.fat || 0;
+              });
+            }
+            
+            analysisResult.nutrition = {
+              total_calories: totalCalories,
+              protein: totalProtein,
+              carbs: totalCarbs,
+              fat: totalFat
+            };
+          }
 
           this.setData({
             analysisResult: analysisResult

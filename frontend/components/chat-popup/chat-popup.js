@@ -49,8 +49,7 @@ Component({
     // 滚动提示
     showScrollTip: false,
     
-    // 防止重复发送欢迎消息
-    welcomeMessageSent: false
+    // 移除欢迎消息相关
   },
 
   lifetimes: {
@@ -110,91 +109,17 @@ Component({
       }
     },
 
-    // 发送欢迎消息
-    sendWelcomeMessage() {
-      setTimeout(() => {
-        this.sendWelcomeMessageImmediate();
-      }, 500);
-    },
-
-    // 立即发送欢迎消息（无延迟）
-    sendWelcomeMessageImmediate() {
-      // 防止重复发送欢迎消息
-      if (this.data.welcomeMessageSent) {
-        return;
-      }
-      
-      // 检查是否是新用户
-      const isFirstTimeUser = this.checkIsFirstTimeUser();
-      
-      let welcomeMessage;
-      if (isFirstTimeUser) {
-        // 新用户的简洁欢迎消息
-        welcomeMessage = {
-          type: 'text',
-          content: `👋 你好！我是AI健康助手小巧，很高兴认识你！
-
-有什么想了解的吗？`,
-          sender: 'ai',
-          timestamp: Date.now(),
-          timeStr: this.formatTime(Date.now())
-        };
-      } else {
-        // 老用户的自然问候
-        const userInfo = wx.getStorageSync('userInfo') || {};
-        const nickname = userInfo.nickName || '朋友';
-        
-        welcomeMessage = {
-          type: 'text',
-          content: `👋 你好${nickname}！很高兴又见到你了！
-
-有什么健康问题需要我帮忙吗？`,
-          sender: 'ai',
-          timestamp: Date.now(),
-          timeStr: this.formatTime(Date.now())
-        };
-      }
-      
-      this.addMessage(welcomeMessage);
-      
-      // 标记已发送欢迎消息
-      this.setData({
-        welcomeMessageSent: true
-      });
-    },
-
-    // 检查是否是新用户
-    checkIsFirstTimeUser() {
-      // 检查是否有聊天历史记录
-      const chatHistory = wx.getStorageSync('chatHistory') || [];
-      const hasVisited = wx.getStorageSync('hasVisited');
-      
-      // 如果没有访问记录或没有聊天历史，认为是新用户
-      return !hasVisited || chatHistory.length === 0;
-    },
+    // 移除欢迎消息功能
 
     // 更新快捷回复选项
     updateQuickReplies() {
-      const isFirstTimeUser = this.checkIsFirstTimeUser();
-      
-      let quickReplies;
-      if (isFirstTimeUser) {
-        // 新用户的简洁快捷回复
-        quickReplies = [
-          '我想了解健康饮食',
-          '推荐运动方案',
-          '查看健康档案',
-          '生成健康报告'
-        ];
-      } else {
-        // 老用户的自然快捷回复
-        quickReplies = [
-          '我想了解健康饮食',
-          '推荐运动方案',
-          '睡眠质量改善',
-          '压力缓解方法'
-        ];
-      }
+      // 统一的快捷回复选项
+      const quickReplies = [
+        '我想了解健康饮食',
+        '推荐运动方案',
+        '睡眠质量改善',
+        '压力缓解方法'
+      ];
       
       this.setData({
         quickReplies: quickReplies
@@ -260,8 +185,6 @@ Component({
                 chatMessages: messages,
                 showQuickReplies: true
               })
-              // 发送欢迎消息（有延迟，避免与新对话创建冲突）
-              this.sendWelcomeMessage()
             }
           } else {
             console.log('消息响应不成功或数据为空')
@@ -269,8 +192,6 @@ Component({
             this.setData({
               showQuickReplies: true
             })
-            // 发送欢迎消息
-            this.sendWelcomeMessage()
           }
         } else {
           // 没有活跃会话，清空当前会话ID，准备创建新会话
@@ -280,8 +201,6 @@ Component({
             chatMessages: [],
             showQuickReplies: true // 新会话时显示快捷回复
           })
-          // 发送欢迎消息（有延迟，避免与新对话创建冲突）
-          this.sendWelcomeMessage()
         }
       } catch (error) {
         console.error('加载聊天历史失败:', error)
@@ -291,8 +210,6 @@ Component({
           chatMessages: [],
           showQuickReplies: true // 出错时显示快捷回复
         })
-        // 发送欢迎消息（有延迟，避免与新对话创建冲突）
-        this.sendWelcomeMessage()
       }
     },
 
@@ -369,12 +286,8 @@ Component({
             this.setData({
               chatMessages: [],
               sessionID: '',
-              showQuickReplies: true,
-              welcomeMessageSent: false // 重置欢迎消息标志
+              showQuickReplies: true
             })
-            
-            // 发送欢迎消息（移除延迟，立即发送）
-            this.sendWelcomeMessageImmediate()
             
             wx.showToast({
               title: '新对话已创建',

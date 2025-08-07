@@ -37,17 +37,38 @@ Page({
   // 处理头像选择 - 直接弹出微信头像选择器
   onChooseAvatar(e) {
     console.log('头像选择事件:', e)
-    const { avatarUrl } = e.detail
     
-    this.setData({
-      'userInfo.avatarUrl': avatarUrl,
-      isLoading: true
-    })
-    
-    console.log('头像已选择:', avatarUrl)
-    
-    // 调用后端API注册用户
-    this.registerUser(avatarUrl)
+    try {
+      const { avatarUrl } = e.detail
+      
+      if (!avatarUrl) {
+        console.error('头像URL为空')
+        wx.showToast({
+          title: '头像选择失败，请重试',
+          icon: 'none'
+        })
+        return
+      }
+      
+      this.setData({
+        'userInfo.avatarUrl': avatarUrl,
+        isLoading: true
+      })
+      
+      console.log('头像已选择:', avatarUrl)
+      
+      // 调用后端API注册用户
+      this.registerUser(avatarUrl)
+    } catch (error) {
+      console.error('头像选择处理失败:', error)
+      wx.showToast({
+        title: '头像选择失败，请重试',
+        icon: 'none'
+      })
+      this.setData({
+        isLoading: false
+      })
+    }
   },
 
   // 注册用户到后端

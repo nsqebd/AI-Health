@@ -99,6 +99,8 @@ Page({
       this.checkFirstLogin();
     }, 100);
     
+
+    
     // 检查是否需要显示引导
     this.checkGuideStatus();
     
@@ -106,6 +108,8 @@ Page({
     console.log('页面数据:', this.data);
     console.log('页面加载完成');
   },
+
+
 
   onShow: function () {
     console.log('Index page shown');
@@ -166,6 +170,35 @@ Page({
     } catch (error) {
       console.error('检查首次登录失败:', error);
     }
+  },
+
+  // 检查是否需要显示引导
+  checkGuideStatus: function() {
+    try {
+      const guideCompleted = wx.getStorageSync('guideCompleted');
+      const hasVisited = wx.getStorageSync('hasVisited');
+      
+      // 如果是首次登录且引导未完成，显示引导
+      if (hasVisited && !guideCompleted) {
+        console.log('显示引导页面');
+        this.setData({
+          showGuide: true,
+          guideStep: 0
+        });
+      } else {
+        console.log('引导已完成或不需要显示');
+      }
+    } catch (error) {
+      console.error('检查引导状态失败:', error);
+    }
+  },
+
+  // 引导完成回调
+  onGuideComplete: function() {
+    console.log('引导完成');
+    this.setData({
+      showGuide: false
+    });
   },
 
   // 导航到主界面（当前页面）

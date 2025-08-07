@@ -76,7 +76,9 @@
           <view class="image-info">
             <text class="part-label">{{getPartName(selectedPart)}}</text>
           </view>
-          <image class="body-image" src="{{bodyImage}}" mode="aspectFill"></image>
+          <view class="image-container">
+            <image class="body-image" src="{{bodyImage}}" mode="aspectFit" binderror="onImageError"></image>
+          </view>
           <view class="image-actions">
             <view class="action-btn secondary-btn" bindtap="retakeBodyPhoto">
               <text class="btn-icon">🔄</text>

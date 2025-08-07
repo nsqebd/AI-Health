@@ -87,12 +87,12 @@
       </view>
 
       <!-- 调理建议 -->
-      <view class="health-tips-section" wx:if="{{analysisResult.healthAdvice && analysisResult.healthAdvice.length > 0}}">
+      <view class="health-tips-section" wx:if="{{(analysisResult.HealthTips && analysisResult.HealthTips.length > 0) || (analysisResult.health_tips && analysisResult.health_tips.length > 0) || (analysisResult.tips && analysisResult.tips.length > 0)}}">
         <view class="section-header">
           <text class="section-title">💡 调理建议</text>
         </view>
         <view class="tips-tags">
-          <view class="tip-tag" wx:for="{{analysisResult.healthAdvice}}" wx:key="*this">
+          <view class="tip-tag" wx:for="{{analysisResult.HealthTips || analysisResult.health_tips || analysisResult.tips || []}}" wx:key="*this">
             <text class="tag-text">{{item}}</text>
           </view>
         </view>

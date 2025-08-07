@@ -22,7 +22,8 @@
   },
   "usingComponents": {
     "chat-popup": "/components/chat-popup/chat-popup",
-    "floating-ai": "/components/floating-ai/floating-ai"
+    "floating-ai": "/components/floating-ai/floating-ai",
+    "guide-overlay": "/components/guide-overlay/guide-overlay"
   },
   "permission": {
     "scope.camera": {

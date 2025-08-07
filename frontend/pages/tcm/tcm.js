@@ -308,7 +308,7 @@ Page({
             image: 'https://img1.baidu.com/it/u=2319773029,3415456164&fm=253&fmt=auto&app=138&f=JPEG?w=500&h=500' // 默认图片
           })) : [],
           tips: data.health_tips || [],
-          healthAdvice: data.health_tips || [], // 添加healthAdvice字段，与WXML模板匹配
+          HealthTips: data.health_tips || [], // 使用正确的字段名，与后端返回的字段名一致
           selectedPart: this.data.selectedPart,
           hasImage: !!this.data.bodyImage
         };
@@ -317,7 +317,7 @@ Page({
         console.log('中医分析结果处理完成:', {
           constitutionType: analysisResult.constitution.type,
           healthTipsCount: data.health_tips ? data.health_tips.length : 0,
-          healthAdviceCount: analysisResult.healthAdvice.length,
+          healthAdviceCount: analysisResult.HealthTips.length,
           herbsCount: analysisResult.herbs.length
         });
       
@@ -555,5 +555,14 @@ Page({
       this.setData({
       floatingAIVisible: !sticky
       })
+  },
+
+  // 图片加载错误处理
+  onImageError(e) {
+    console.log('图片加载失败:', e)
+    wx.showToast({
+      title: '图片加载失败',
+      icon: 'none'
+    })
   }
 }) 

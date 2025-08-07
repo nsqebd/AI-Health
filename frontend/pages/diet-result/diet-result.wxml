@@ -48,28 +48,28 @@
       </view>
 
       <!-- 营养总览 -->
-      <view class="nutrition-overview" wx:if="{{analysisResult.nutrition}}">
+      <view class="nutrition-overview" wx:if="{{analysisResult.nutrition && (analysisResult.nutrition.total_calories > 0 || analysisResult.nutrition.protein > 0)}}">
         <view class="section-title">营养总览</view>
         <view class="nutrition-grid">
-          <view class="nutrition-item">
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.total_calories > 0}}">
             <text class="nutrition-label">总热量</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.total_calories || 0}}大卡</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.total_calories}}大卡</text>
           </view>
-          <view class="nutrition-item">
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.protein > 0}}">
             <text class="nutrition-label">蛋白质</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.protein || 0}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.protein}}g</text>
           </view>
-          <view class="nutrition-item">
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.carbs > 0}}">
             <text class="nutrition-label">碳水化合物</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.carbs || 0}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.carbs}}g</text>
           </view>
-          <view class="nutrition-item">
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.fat > 0}}">
             <text class="nutrition-label">脂肪</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.fat || 0}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fat}}g</text>
           </view>
-          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.fiber}}">
+          <view class="nutrition-item" wx:if="{{analysisResult.nutrition.fiber > 0}}">
             <text class="nutrition-label">膳食纤维</text>
-            <text class="nutrition-value">{{analysisResult.nutrition.fiber || 0}}g</text>
+            <text class="nutrition-value">{{analysisResult.nutrition.fiber}}g</text>
           </view>
         </view>
       </view>

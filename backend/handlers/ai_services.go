@@ -534,6 +534,24 @@ func (h *AIServicesHandler) parseTCMAnalysisResponse(aiResponse string, _ models
 			}
 		}
 	}
+	// 如果还是为空，尝试lifestyle_suggestions字段
+	if len(healthTips) == 0 {
+		if lifestyleData, ok := aiData["lifestyle_suggestions"]; ok {
+			if lifestyleStr, ok := lifestyleData.(string); ok && lifestyleStr != "" {
+				healthTips = []string{lifestyleStr}
+			}
+		}
+	}
+	// 如果还是为空，提供默认的调理建议
+	if len(healthTips) == 0 {
+		healthTips = []string{
+			"保持规律作息，早睡早起",
+			"适量运动，增强体质",
+			"饮食清淡，避免辛辣刺激",
+			"保持心情愉悦，避免过度劳累",
+		}
+		fmt.Printf("中医分析：使用默认调理建议\n")
+	}
 
 	lifestyleAdvice := getString(aiData, "lifestyle_advice", "")
 	if lifestyleAdvice == "" {

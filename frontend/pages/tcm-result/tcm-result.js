@@ -19,8 +19,8 @@ Page({
         const result = JSON.parse(decodeURIComponent(options.result))
         console.log('解析后的分析结果:', result);
         console.log('调理建议数据:', {
-          healthAdvice: result.healthAdvice,
-          healthAdviceLength: result.healthAdvice ? result.healthAdvice.length : 0,
+          HealthTips: result.HealthTips,
+          HealthTipsLength: result.HealthTips ? result.HealthTips.length : 0,
           tips: result.tips,
           tipsLength: result.tips ? result.tips.length : 0
         });

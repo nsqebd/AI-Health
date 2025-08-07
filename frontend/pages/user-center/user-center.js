@@ -253,18 +253,36 @@ Page({
   // 处理头像选择 - 使用微信官方头像选择器
   onChooseAvatar: function(e) {
     console.log('头像选择事件:', e);
-    const { avatarUrl } = e.detail;
     
-    // 更新用户信息
-    this.updateUserInfo('avatarUrl', avatarUrl);
-    
-    // 同步更新主页面头像
-    wx.setStorageSync('userAvatar', avatarUrl);
-    
-    wx.showToast({
-      title: '头像更新成功',
-      icon: 'success'
-    });
+    try {
+      const { avatarUrl } = e.detail;
+      
+      if (!avatarUrl) {
+        console.error('头像URL为空');
+        wx.showToast({
+          title: '头像选择失败，请重试',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      // 更新用户信息
+      this.updateUserInfo('avatarUrl', avatarUrl);
+      
+      // 同步更新主页面头像
+      wx.setStorageSync('userAvatar', avatarUrl);
+      
+      wx.showToast({
+        title: '头像更新成功',
+        icon: 'success'
+      });
+    } catch (error) {
+      console.error('头像选择处理失败:', error);
+      wx.showToast({
+        title: '头像选择失败，请重试',
+        icon: 'none'
+      });
+    }
   },
 
   // 从相册选择头像
