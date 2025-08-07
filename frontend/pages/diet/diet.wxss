@@ -45,6 +45,8 @@
   margin-bottom: 40rpx;
 }
 
+
+
 /* 用餐类型和分析模式选择区域 */
 .selection-section {
   background: rgba(255, 255, 255, 0.95);
@@ -1125,6 +1127,7 @@
   padding: 30rpx;
   margin-bottom: 20rpx;
   backdrop-filter: blur(10px);
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
 }
 
 .image-preview {
@@ -1134,10 +1137,11 @@
 }
 
 .preview-image {
-  width: 300rpx;
+  width: 400rpx;
   height: 300rpx;
   border-radius: 16rpx;
   box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.1);
+  object-fit: cover;
 }
 
 .image-overlay {

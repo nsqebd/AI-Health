@@ -1,8 +1,8 @@
 // API配置文件
 const config = {
-  // 开发环境配置（使用服务器地址进行开发测试）
+  // 开发环境配置（使用本地IP地址进行开发测试）
   development: {
-    baseURL: 'https://libiyi-sc.wepie.com',  // 使用标准HTTPS端口443
+    baseURL: 'http://10.30.23.89:9000',  // 使用本地IP和端口
     apiVersion: 'v1'
   },
   
@@ -14,7 +14,7 @@ const config = {
 }
 
 // 根据环境选择配置
-const env = 'production' // 使用开发环境配置，连接部署的服务器
+const env = 'development' // 使用开发环境配置，连接本地服务器
 const currentConfig = config[env]
 
 // API端点

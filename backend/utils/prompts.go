@@ -58,6 +58,24 @@ func (p *PromptTemplates) DietAnalysisMenuPrompt() string {
 2. 营养分析（总卡路里、蛋白质、碳水化合物、脂肪、膳食纤维）
 3. 健康评分（0-100分）
 4. 3条健康饮食建议
+5. 下一餐搭配建议
+
+**营养信息要求：**
+- 每个推荐菜品必须包含calories、protein、carbs、fat等营养数据
+- nutrition字段必须根据所有推荐菜品的营养数据计算得出
+- 确保所有数字都是有效的数值，不能为空或0（除非确实为0）
+- 营养数据要真实合理，符合实际菜品特点
+
+**健康建议要求：**
+- 根据推荐菜品的营养特点提供个性化建议
+- 建议要具体实用，不要泛泛而谈
+- 考虑用户的用餐类型和营养需求
+- 每条建议不超过20字
+
+**下一餐推荐要求：**
+- 根据当前推荐菜品的营养特点，建议下一餐的搭配
+- 考虑营养均衡和互补
+- 建议要具体明确，不要过于笼统
 
 格式示例：
 {
@@ -68,20 +86,51 @@ func (p *PromptTemplates) DietAnalysisMenuPrompt() string {
       "type": "荤菜",
       "reason": "富含优质蛋白质，脂肪含量低",
       "calories": 200,
+      "protein": 25,
+      "carbs": 5,
+      "fat": 8,
       "health_score": 85,
       "ingredients": ["鲈鱼", "姜丝", "葱丝"]
+    },
+    {
+      "id": 2,
+      "name": "西兰花",
+      "type": "蔬菜",
+      "reason": "富含维生素C和膳食纤维",
+      "calories": 55,
+      "protein": 4,
+      "carbs": 10,
+      "fat": 1,
+      "health_score": 95,
+      "ingredients": ["西兰花", "蒜末"]
     }
   ],
   "nutrition": {
-    "total_calories": 800,
-    "protein": 45,
-    "carbs": 60,
-    "fat": 25,
-    "fiber": 12
+    "total_calories": 255,
+    "protein": 29,
+    "carbs": 15,
+    "fat": 9,
+    "fiber": 8
   },
-  "health_score": 85,
-  "tips": ["建议多喝水", "增加蔬菜摄入", "控制盐分摄入"]
-}`
+  "health_score": 90,
+  "tips": ["蛋白质摄入充足，建议搭配全谷物", "蔬菜摄入良好，继续保持", "注意控制盐分摄入"],
+  "next_meal_recommendation": "建议下一餐选择富含碳水化合物的主食，如糙米饭或全麦面包，搭配清淡的汤品"
+}
+
+严格要求：
+1. 只返回JSON格式，不能有任何解释文字
+2. 不能使用markdown代码块标记
+3. 每个推荐菜品必须包含id、name、type、reason、calories、protein、carbs、fat、health_score字段
+4. nutrition字段必须包含total_calories、protein、carbs、fat、fiber
+5. health_score必须是0-100之间的整数
+6. tips必须是字符串数组，每个建议不超过20字，要具体个性化
+7. 所有数值字段必须是数字类型，不能是字符串
+8. nutrition字段的total_calories必须是所有推荐菜品calories的总和
+9. nutrition字段的protein必须是所有推荐菜品protein的总和
+10. nutrition字段的carbs必须是所有推荐菜品carbs的总和
+11. nutrition字段的fat必须是所有推荐菜品fat的总和
+12. 确保营养数据计算准确，不要使用固定值
+13. next_meal_recommendation要具体明确，根据当前推荐菜品的特点提供建议`
 }
 
 // DietAnalysisDishesPrompt 饮食分析-菜品模式提示词
@@ -248,6 +297,26 @@ func (p *PromptTemplates) SmartRecommendationPrompt() string {
 7. 菜品名称使用常见的中文菜名
 8. 推荐理由要具体且符合中文表达习惯
 9. 健康建议要实用且易于理解
+10. **必须包含营养信息**：根据推荐的菜品计算总营养数据
+
+**营养信息要求：**
+- 每个推荐菜品必须包含calories、protein、carbs、fat等营养数据
+- nutrition字段必须根据所有推荐菜品的营养数据计算得出
+- 确保所有数字都是有效的数值，不能为空或0（除非确实为0）
+- 营养数据要真实合理，符合实际菜品特点
+
+**健康建议要求：**
+- 根据推荐菜品的营养特点提供个性化建议
+- 考虑用户的饮食记录和健康需求
+- 建议要具体实用，不要泛泛而谈
+- 每条建议不超过20字
+- 建议要针对性强，符合用户实际情况
+
+**下一餐推荐要求：**
+- 根据当前推荐菜品的营养特点，建议下一餐的搭配
+- 考虑营养均衡和互补
+- 建议要具体明确，不要过于笼统
+- 根据推荐类型（next_meal/next_day/weekly）提供相应的建议
 
 **正确格式：**
 
@@ -259,20 +328,45 @@ func (p *PromptTemplates) SmartRecommendationPrompt() string {
       "type": "荤菜",
       "reason": "富含优质蛋白质，脂肪含量低，适合减重期间食用",
       "calories": 200,
+      "protein": 25,
+      "carbs": 5,
+      "fat": 8,
       "health_score": 85,
       "ingredients": ["鲈鱼", "姜丝", "葱丝", "蒸鱼豉油"]
+    },
+    {
+      "id": 2,
+      "name": "西兰花",
+      "type": "蔬菜",
+      "reason": "富含维生素C和膳食纤维，有助于消化",
+      "calories": 55,
+      "protein": 4,
+      "carbs": 10,
+      "fat": 1,
+      "health_score": 95,
+      "ingredients": ["西兰花", "蒜末", "盐"]
     }
   ],
   "nutrition": {
-    "total_calories": 800,
-    "protein": 45,
-    "carbs": 60,
-    "fat": 25,
-    "fiber": 12
+    "total_calories": 255,
+    "protein": 29,
+    "carbs": 15,
+    "fat": 9,
+    "fiber": 8
   },
-  "health_score": 85,
-  "tips": ["建议多喝水", "增加蔬菜摄入", "控制盐分摄入"]
-}`
+  "health_score": 90,
+  "tips": ["蛋白质摄入充足，建议搭配全谷物", "蔬菜摄入良好，继续保持", "注意控制盐分摄入"],
+  "next_meal_recommendation": "建议下一餐选择富含碳水化合物的主食，如糙米饭或全麦面包，搭配清淡的汤品"
+}
+
+**重要提醒：**
+- nutrition字段的total_calories必须是所有推荐菜品calories的总和
+- nutrition字段的protein必须是所有推荐菜品protein的总和
+- nutrition字段的carbs必须是所有推荐菜品carbs的总和
+- nutrition字段的fat必须是所有推荐菜品fat的总和
+- 确保营养数据计算准确，不要使用固定值
+- tips要根据推荐菜品的特点提供个性化建议
+- next_meal_recommendation要具体明确，根据当前推荐菜品的特点提供建议`
 }
 
 // HealthTagPrompt 健康标签生成提示词

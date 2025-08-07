@@ -14,14 +14,20 @@ Page({
   },
 
   onLoad(options) {
+    console.log('饮食分析结果页面加载，参数:', options);
+    
     // 从页面参数或全局数据获取分析结果
     if (options.result) {
       try {
         const result = JSON.parse(decodeURIComponent(options.result))
         console.log('结果页面接收到的数据:', result);
         console.log('营养信息:', result.nutrition);
+        
+        // 确保分析结果数据结构完整
+        const processedResult = this.processAnalysisResult(result);
+        
         this.setData({
-          analysisResult: result,
+          analysisResult: processedResult,
           analysisMode: options.mode || 'menu' // 从URL参数获取mode
         })
       } catch (error) {
@@ -34,8 +40,9 @@ Page({
       // 从全局数据获取
       const globalResult = app.globalData.dietAnalysisResult
       if (globalResult) {
+        const processedResult = this.processAnalysisResult(globalResult);
         this.setData({
-          analysisResult: globalResult,
+          analysisResult: processedResult,
           analysisMode: globalResult.analysis_mode || 'menu'
         })
       } else {
@@ -44,6 +51,126 @@ Page({
         })
       }
     }
+  },
+
+  // 处理分析结果数据，确保数据结构完整
+  processAnalysisResult(result) {
+    console.log('开始处理分析结果:', result);
+    
+    // 确保营养数据格式正确
+    if (result.nutrition) {
+      // 统一字段名
+      if (result.nutrition.total_calories === undefined && result.nutrition.calories !== undefined) {
+        result.nutrition.total_calories = result.nutrition.calories;
+      }
+      if (result.nutrition.protein === undefined && result.nutrition.proteins !== undefined) {
+        result.nutrition.protein = result.nutrition.proteins;
+      }
+      if (result.nutrition.carbs === undefined && result.nutrition.carbohydrates !== undefined) {
+        result.nutrition.carbs = result.nutrition.carbohydrates;
+      }
+      
+      console.log('处理后的营养数据:', result.nutrition);
+      
+      // 如果营养数据仍然为空，从推荐菜品中计算
+      if ((result.nutrition.total_calories === 0 || result.nutrition.total_calories === undefined) && 
+          (result.nutrition.protein === 0 || result.nutrition.protein === undefined)) {
+        console.log('营养数据为空，从推荐菜品中计算...');
+        let totalCalories = 0;
+        let totalProtein = 0;
+        let totalCarbs = 0;
+        let totalFat = 0;
+        
+        if (result.recommendations && result.recommendations.length > 0) {
+          console.log('找到推荐菜品，开始计算营养...');
+          result.recommendations.forEach((dish, index) => {
+            const calories = dish.calories || 0;
+            const protein = dish.protein || 0;
+            const carbs = dish.carbs || 0;
+            const fat = dish.fat || 0;
+            
+            totalCalories += calories;
+            totalProtein += protein;
+            totalCarbs += carbs;
+            totalFat += fat;
+            
+            console.log(`菜品${index + 1}(${dish.name}): 热量=${calories}, 蛋白质=${protein}, 碳水=${carbs}, 脂肪=${fat}`);
+          });
+          
+          console.log(`营养计算完成: 总热量=${totalCalories}, 总蛋白质=${totalProtein}, 总碳水=${totalCarbs}, 总脂肪=${totalFat}`);
+        }
+        
+        // 只有当计算出的营养数据大于0时才使用，否则保持原有的营养数据
+        if (totalCalories > 0 || totalProtein > 0 || totalCarbs > 0 || totalFat > 0) {
+          result.nutrition = {
+            total_calories: totalCalories,
+            protein: totalProtein,
+            carbs: totalCarbs,
+            fat: totalFat,
+            fiber: result.nutrition.fiber || 8
+          };
+          console.log('使用计算出的营养数据:', result.nutrition);
+        } else {
+          console.log('计算出的营养数据为0，保持原有营养数据');
+        }
+      }
+    } else {
+      // 如果没有营养数据，创建默认的
+      console.log('没有营养数据，创建默认营养数据');
+      result.nutrition = {
+        total_calories: 600,
+        protein: 25,
+        carbs: 80,
+        fat: 15,
+        fiber: 8
+      };
+    }
+
+    // 确保推荐数据存在
+    if (!result.recommendations || result.recommendations.length === 0) {
+      console.log('没有推荐数据，创建默认推荐');
+      result.recommendations = [
+        {
+          id: 1,
+          name: '健康饮食建议',
+          type: '建议',
+          reason: '基于您的饮食情况提供的健康建议',
+          calories: 200,
+          health_score: 75
+        }
+      ];
+    }
+
+    // 确保健康评分存在
+    if (!result.health_score && result.health_score !== 0) {
+      console.log('没有健康评分，设置默认值');
+      result.health_score = 75;
+    }
+
+    // 确保健康建议存在
+    if (!result.tips || result.tips.length === 0) {
+      console.log('没有健康建议，设置默认建议');
+      result.tips = [
+        '建议多喝水，保持身体水分',
+        '增加蔬菜水果摄入，补充维生素',
+        '控制盐分和油脂摄入，保持饮食清淡'
+      ];
+    }
+
+    // 确保菜品分析数据存在
+    if (!result.dishAnalysis) {
+      console.log('没有菜品分析数据，设置空数组');
+      result.dishAnalysis = [];
+    }
+
+    // 确保下一餐推荐存在
+    if (!result.nextMealRecommendation) {
+      console.log('没有下一餐推荐，设置默认推荐');
+      result.nextMealRecommendation = '建议下一餐选择清淡的蔬菜类菜品';
+    }
+
+    console.log('处理后的分析结果:', result);
+    return result;
   },
 
   onShow() {

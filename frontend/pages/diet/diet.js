@@ -75,21 +75,10 @@ Page({
   },
 
   onShow: function () {
-    // 重置分析状态和图片
+    // 重置分析状态，但保留已选择的图片
     this.setData({
       analysisResult: null,
-      isAnalyzing: false,
-      menuImage: ''  // 清空图片，不显示上次的照片
-    });
-    
-    // 清除本地存储的图片路径
-    wx.removeStorageSync('dietMenuImage');
-    
-    // 调试信息
-    console.log('Diet页面显示，当前状态:', {
-      mealType: this.data.mealType,
-      analysisMode: this.data.analysisMode,
-      menuImage: this.data.menuImage
+      isAnalyzing: false
     });
   },
 
@@ -222,29 +211,36 @@ Page({
     }
   },
 
+
+
   // 图片加载错误处理
   onImageError: function(e) {
     const index = e.currentTarget.dataset.index;
-    const sampleDishes = this.data.sampleDishes;
-    
-    console.log('图片加载失败，索引:', index, '原始图片URL:', sampleDishes[index].image);
-    
-    // 设置备用图片 - 使用本地图片
-    const fallbackImages = [
-      '/images/doctor.png',
-      '/images/doctor-2.png', 
-      '/images/NoUpLoad.png'
-    ];
-    
-    // 循环使用备用图片
-    const fallbackIndex = index % fallbackImages.length;
-    sampleDishes[index].image = fallbackImages[fallbackIndex];
-    
-    this.setData({
-      sampleDishes: sampleDishes
-    });
-    
-    console.log('使用备用图片:', fallbackImages[fallbackIndex]);
+    if (index !== undefined) {
+      // 处理每日推荐图片错误
+      const sampleDishes = this.data.sampleDishes;
+      
+      // 设置备用图片 - 使用本地图片
+      const fallbackImages = [
+        '/images/doctor.png',
+        '/images/doctor-2.png', 
+        '/images/NoUpLoad.png'
+      ];
+      
+      // 循环使用备用图片
+      const fallbackIndex = index % fallbackImages.length;
+      sampleDishes[index].image = fallbackImages[fallbackIndex];
+      
+      this.setData({
+        sampleDishes: sampleDishes
+      });
+    } else {
+      // 处理菜单图片错误
+      wx.showToast({
+        title: '图片加载失败',
+        icon: 'none'
+      });
+    }
   },
 
   // 拍照分析菜单
@@ -264,25 +260,17 @@ Page({
 
   // 从相机选择图片
   chooseImageFromCamera: function() {
-    wx.chooseImage({
+    wx.chooseMedia({
       count: 1,
+      mediaType: ['image'],
       sourceType: ['camera'],
       success: (res) => {
-        const imagePath = res.tempFilePaths[0];
-        console.log('拍照成功，图片路径:', imagePath);
+        const imagePath = res.tempFiles[0].tempFilePath;
         
-        // 设置图片路径
+        // 设置图片路径并保存到本地存储
         this.setData({
           menuImage: imagePath
         });
-        
-        // 验证设置是否成功
-        setTimeout(() => {
-          console.log('设置后的menuImage:', this.data.menuImage);
-          console.log('当前页面数据:', this.data);
-        }, 100);
-        
-        // 保存图片路径到本地存储
         wx.setStorageSync('dietMenuImage', imagePath);
         
         // 显示成功提示
@@ -319,25 +307,17 @@ Page({
 
   // 从相册选择图片
   chooseImageFromAlbum: function() {
-    wx.chooseImage({
+    wx.chooseMedia({
       count: 1,
+      mediaType: ['image'],
       sourceType: ['album'],
       success: (res) => {
-        const imagePath = res.tempFilePaths[0];
-        console.log('选择图片成功，图片路径:', imagePath);
+        const imagePath = res.tempFiles[0].tempFilePath;
         
-        // 设置图片路径
+        // 设置图片路径并保存到本地存储
         this.setData({
           menuImage: imagePath
         });
-        
-        // 验证设置是否成功
-        setTimeout(() => {
-          console.log('设置后的menuImage:', this.data.menuImage);
-          console.log('当前页面数据:', this.data);
-        }, 100);
-        
-        // 保存图片路径到本地存储
         wx.setStorageSync('dietMenuImage', imagePath);
         
         // 显示成功提示
@@ -364,7 +344,6 @@ Page({
     });
     // 清除保存的图片路径
     wx.removeStorageSync('dietMenuImage');
-    console.log('已清除选择的图片');
   },
 
 
@@ -768,6 +747,8 @@ Page({
           };
           
           console.log('转换后的分析结果:', analysisResult);
+          console.log('营养信息详情:', analysisResult.nutrition);
+          console.log('推荐菜品详情:', analysisResult.recommendations);
 
           // 如果营养数据为空，从推荐菜品中计算总营养
           if (!analysisResult.nutrition || Object.keys(analysisResult.nutrition).length === 0 || 
@@ -790,8 +771,23 @@ Page({
               total_calories: totalCalories,
               protein: totalProtein,
               carbs: totalCarbs,
-              fat: totalFat
+              fat: totalFat,
+              fiber: 0 // 添加膳食纤维字段
             };
+          }
+
+          // 确保营养数据字段名正确
+          if (analysisResult.nutrition) {
+            // 统一字段名，确保与结果页面期望的格式一致
+            if (analysisResult.nutrition.total_calories === undefined && analysisResult.nutrition.calories !== undefined) {
+              analysisResult.nutrition.total_calories = analysisResult.nutrition.calories;
+            }
+            if (analysisResult.nutrition.protein === undefined && analysisResult.nutrition.proteins !== undefined) {
+              analysisResult.nutrition.protein = analysisResult.nutrition.proteins;
+            }
+            if (analysisResult.nutrition.carbs === undefined && analysisResult.nutrition.carbohydrates !== undefined) {
+              analysisResult.nutrition.carbs = analysisResult.nutrition.carbohydrates;
+            }
           }
 
           this.setData({

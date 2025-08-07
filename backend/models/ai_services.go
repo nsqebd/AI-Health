@@ -40,6 +40,9 @@ type DietRecommendation struct {
 	Type        string   `json:"type"`
 	Reason      string   `json:"reason"`
 	Calories    int      `json:"calories"`
+	Protein     int      `json:"protein,omitempty"` // 蛋白质(g)
+	Carbs       int      `json:"carbs,omitempty"`   // 碳水化合物(g)
+	Fat         int      `json:"fat,omitempty"`     // 脂肪(g)
 	HealthScore int      `json:"health_score"`
 	Image       string   `json:"image,omitempty"`
 	Ingredients []string `json:"ingredients,omitempty"`
@@ -261,9 +264,10 @@ type SmartRecommendationResponse struct {
 
 // SmartRecommendationData 智能推荐数据
 type SmartRecommendationData struct {
-	Recommendations []DietRecommendation `json:"recommendations"` // 推荐菜品列表
-	Nutrition       NutritionInfo        `json:"nutrition"`       // 营养信息
-	HealthScore     int                  `json:"health_score"`    // 健康评分
-	Tips            []string             `json:"tips"`            // 健康建议
-	AnalysisTime    time.Time            `json:"analysis_time"`
+	Recommendations        []DietRecommendation `json:"recommendations"`          // 推荐菜品列表
+	Nutrition              NutritionInfo        `json:"nutrition"`                // 营养信息
+	HealthScore            int                  `json:"health_score"`             // 健康评分
+	Tips                   []string             `json:"tips"`                     // 健康建议
+	NextMealRecommendation string               `json:"next_meal_recommendation"` // 下一餐推荐
+	AnalysisTime           time.Time            `json:"analysis_time"`
 }

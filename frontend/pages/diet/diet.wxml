@@ -69,7 +69,7 @@
     <!-- 已选择的图片和开始分析按钮 -->
     <view class="selected-image-section" wx:if="{{menuImage}}">
       <view class="image-preview">
-        <image class="preview-image" src="{{menuImage}}" mode="aspectFill"></image>
+        <image class="preview-image" src="{{menuImage}}" mode="aspectFill" binderror="onImageError"></image>
         <view class="image-overlay">
           <text class="overlay-text">已选择</text>
         </view>
