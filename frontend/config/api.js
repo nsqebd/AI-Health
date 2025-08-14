@@ -14,7 +14,7 @@ const config = {
 }
 
 // 根据环境选择配置
-const env = 'development' // 使用开发环境配置，连接本地服务器
+const env = 'production' // 使用开发环境配置，连接本地服务器
 const currentConfig = config[env]
 
 // API端点
